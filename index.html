@@ -210,7 +210,8 @@
     <div class="toast" id="toast">✅ Ссылка скопирована!</div>
 
     <script>
-        var DATA_URL = 'https://raw.githubusercontent.com/Modul-hub/Modul-App/main/data.json';
+        // Используем GitHub API вместо raw — API не кэширует данные
+        var DATA_URL = 'https://api.github.com/repos/Modul-hub/Modul-App/contents/data.json?ref=main';
         var appData = null;
         var lastUpdateTime = null;
         var isLoading = false;
@@ -236,19 +237,45 @@
             document.getElementById('footer').style.display = 'flex';
         }
 
+        // Декодирование base64 из GitHub API
+        function decodeBase64(str) {
+            try {
+                return decodeURIComponent(escape(atob(str.replace(/\n/g, ''))));
+            } catch(e) {
+                console.error('Base64 decode error:', e);
+                return null;
+            }
+        }
+
         function autoRefresh(type) {
             if (isLoading) return;
             isLoading = true;
 
-            var url = DATA_URL + '?t=' + Date.now();
-            fetch(url)
+            // Добавляем timestamp чтобы обойти любой кэш
+            var url = DATA_URL + '&_=' + Date.now();
+            fetch(url, {
+                headers: {
+                    'Accept': 'application/vnd.github.v3+json',
+                    'Cache-Control': 'no-cache, no-store, must-revalidate',
+                    'Pragma': 'no-cache'
+                }
+            })
                 .then(function(r){ return r.json(); })
                 .then(function(d){
-                    appData = d;
-                    lastUpdateTime = new Date();
-                    if (type === 'proxy') renderProxies();
-                    else renderSubs();
-                    updateLastUpdateText(type);
+                    if (d.content) {
+                        var jsonStr = decodeBase64(d.content);
+                        if (jsonStr) {
+                            appData = JSON.parse(jsonStr);
+                            lastUpdateTime = new Date();
+                            if (type === 'proxy') renderProxies();
+                            else renderSubs();
+                            updateLastUpdateText(type);
+                        } else {
+                            throw new Error('Failed to decode');
+                        }
+                    } else {
+                        throw new Error(d.message || 'No content');
+                    }
                     isLoading = false;
                 })
                 .catch(function(e){
@@ -344,26 +371,22 @@
         function openLink(element, link) {
             var tgLink = link;
             
-            // MTProto прокси (формат proxy)
             if (link.indexOf('https://t.me/proxy') === 0) {
                 tgLink = link.replace('https://t.me/proxy', 'tg://proxy');
             } else if (link.indexOf('http://t.me/proxy') === 0) {
                 tgLink = link.replace('http://t.me/proxy', 'tg://proxy');
             }
-            // WEB прокси (формат webproxy)
             else if (link.indexOf('https://t.me/webproxy') === 0) {
                 tgLink = link.replace('https://t.me/webproxy', 'tg://proxy');
             } else if (link.indexOf('http://t.me/webproxy') === 0) {
                 tgLink = link.replace('http://t.me/webproxy', 'tg://proxy');
             }
-            // SOCKS5 прокси
             else if (link.indexOf('https://t.me/socks') === 0) {
                 tgLink = link.replace('https://t.me/socks', 'tg://socks');
             } else if (link.indexOf('http://t.me/socks') === 0) {
                 tgLink = link.replace('http://t.me/socks', 'tg://socks');
             }
             
-            // Открываем в Telegram
             if (tgLink.indexOf('tg://') === 0) {
                 window.location.href = tgLink;
             } else {
