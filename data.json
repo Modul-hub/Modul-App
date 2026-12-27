@@ -44,12 +44,6 @@
     },
     {
       "id": 10,
-      "name": "WEB Proxy #3",
-      "type": "WEB",
-      "link": "https://webproxy3.example.com"
-    },
-    {
-      "id": 10,
       "name": "MTProto Pro",
       "type": "MTProto",
       "link": "https://t.me/proxy?server=orders.cedarbakes.com&port=8443&secret=ee043f83af69788e6f32fbfc6b678b86de6f616b2e74617276656e6c6f6769632e636f6d"
