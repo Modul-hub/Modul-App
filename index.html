@@ -10,106 +10,64 @@
             font-family: Arial, sans-serif;
             background: #000;
             min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
             color: white;
         }
         .app-name {
-            position: fixed;
-            top: 24px;
-            left: 24px;
-            font-size: 18px;
-            font-weight: bold;
+            position: fixed; top: 24px; left: 24px;
+            font-size: 18px; font-weight: bold;
             color: rgba(255,255,255,0.85);
         }
-        .app-subtitle {
-            text-align: center;
-            margin-bottom: 60px;
-            padding: 0 20px;
-        }
-        .app-subtitle .line {
-            display: block;
-            font-size: 22px;
-            font-weight: bold;
-            color: rgba(255,255,255,0.8);
-            margin: 10px 0;
-        }
+        .app-subtitle { text-align: center; margin-bottom: 60px; padding: 0 20px; }
+        .app-subtitle .line { display: block; font-size: 22px; font-weight: bold; color: rgba(255,255,255,0.8); margin: 10px 0; }
         .app-subtitle .accent { color: white; }
-        .buttons-container {
-            display: flex;
-            flex-direction: column;
-            gap: 30px;
-            align-items: center;
-        }
+        .buttons-container { display: flex; flex-direction: column; gap: 30px; align-items: center; }
         .btn {
-            width: 280px;
-            height: 80px;
-            border-radius: 40px;
-            background: rgba(255,255,255,0.1);
-            border: 2px solid rgba(255,255,255,0.3);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            font-weight: bold;
-            color: white;
-            cursor: pointer;
-            transition: all 0.3s;
+            width: 280px; height: 80px; border-radius: 40px;
+            background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; font-weight: bold; color: white;
+            cursor: pointer; transition: all 0.3s;
         }
         .btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
         .btn:active { transform: scale(0.95); }
-        .screen {
-            display: none;
-            width: 100%;
-            min-height: 100vh;
-            padding: 80px 20px 20px;
-        }
+        .screen { display: none; width: 100%; min-height: 100vh; padding: 80px 20px 20px; }
         .screen.active { display: block; }
         .back-btn {
-            position: fixed;
-            top: 24px;
-            right: 24px;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.3);
-            color: white;
-            font-size: 20px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            position: fixed; top: 24px; right: 24px;
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3);
+            color: white; font-size: 20px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
         }
         .item-list { max-width: 500px; margin: 0 auto; }
         .item-card {
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 12px;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; padding: 16px; margin-bottom: 12px;
+            cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+            transition: all 0.3s;
         }
         .item-card:hover { background: rgba(255,255,255,0.1); }
+        .item-card.copied { background: rgba(100,255,150,0.15); border-color: rgba(100,255,150,0.4); }
         .item-name { font-size: 16px; font-weight: bold; }
-        .tag {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: bold;
-        }
+        .tag { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: bold; }
         .tag-mtproto { background: rgba(100,180,255,0.2); color: #64b4ff; }
         .tag-web { background: rgba(100,255,180,0.2); color: #64ffb4; }
         .tag-happ { background: rgba(255,150,100,0.2); color: #ff9664; }
         .tag-v2ray { background: rgba(100,200,255,0.2); color: #64c8ff; }
         .loading { text-align: center; padding: 40px; color: rgba(255,255,255,0.5); }
-        h2 { text-align: center; margin-bottom: 30px; }
+        h2 { text-align: center; margin-bottom: 20px; }
+        .hint { text-align: center; color: rgba(255,255,255,0.5); margin-bottom: 30px; font-size: 13px; }
+        .toast {
+            position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+            background: rgba(100,255,150,0.95); color: #000;
+            padding: 12px 24px; border-radius: 24px;
+            font-size: 14px; font-weight: bold;
+            opacity: 0; transition: opacity 0.3s;
+            pointer-events: none; z-index: 100;
+        }
+        .toast.show { opacity: 1; }
     </style>
 </head>
 <body>
@@ -137,10 +95,13 @@
     <div id="subscriptionScreen" class="screen">
         <div class="back-btn" onclick="goBack()">←</div>
         <h2>Subscription</h2>
+        <p class="hint">Нажми на карточку — ссылка скопируется в буфер обмена</p>
         <div class="item-list" id="subscriptionList">
             <div class="loading">Загрузка...</div>
         </div>
     </div>
+
+    <div class="toast" id="toast">✅ Ссылка скопирована!</div>
 
     <script>
         var DATA_URL = 'https://raw.githubusercontent.com/Modul-hub/Modul-App/main/data.json';
@@ -174,7 +135,7 @@
             for (var i = 0; i < list.length; i++) {
                 var p = list[i];
                 var cls = p.type === 'MTProto' ? 'tag-mtproto' : 'tag-web';
-                html += '<div class="item-card" onclick="openLink(\'' + p.link + '\')">';
+                html += '<div class="item-card" onclick="openLink(this, \'' + p.link + '\')">';
                 html += '<div class="item-name">' + p.name + '</div>';
                 html += '<span class="tag ' + cls + '">' + p.type + '</span>';
                 html += '</div>';
@@ -182,24 +143,57 @@
             document.getElementById('proxyList').innerHTML = html || '<div class="loading">Пусто</div>';
         }
 
-        function openLink(link) {
-    // Превращаем https://t.me/proxy в tg://proxy (чтобы открылось приложение Telegram)
-    var tgLink = link;
-    if (link.indexOf('https://t.me/proxy') === 0) {
-        tgLink = link.replace('https://t.me/proxy', 'tg://proxy');
-    } else if (link.indexOf('http://t.me/proxy') === 0) {
-        tgLink = link.replace('http://t.me/proxy', 'tg://proxy');
-    } else if (link.indexOf('https://t.me/socks') === 0) {
-        tgLink = link.replace('https://t.me/socks', 'tg://socks');
-    }
+        function renderSubs() {
+            var html = '';
+            var list = appData.subscriptions || [];
+            for (var i = 0; i < list.length; i++) {
+                var s = list[i];
+                var cls = s.app === 'Happ' ? 'tag-happ' : 'tag-v2ray';
+                html += '<div class="item-card" onclick="copyLink(this, \'' + s.link + '\')">';
+                html += '<div class="item-name">' + s.name + '</div>';
+                html += '<span class="tag ' + cls + '">' + s.app + '</span>';
+                html += '</div>';
+            }
+            document.getElementById('subscriptionList').innerHTML = html || '<div class="loading">Пусто</div>';
+        }
 
-    // Если это ссылка Telegram (tg://) — открываем приложение
-    if (tgLink.indexOf('tg://') === 0) {
-        window.location.href = tgLink;
-    } else {
-        // Обычный веб-прокси (https://webproxy...) — открываем в браузере
-        window.open(link, '_blank');
-    }
+        function openLink(element, link) {
+            var tgLink = link;
+            if (link.indexOf('https://t.me/proxy') === 0) {
+                tgLink = link.replace('https://t.me/proxy', 'tg://proxy');
+            } else if (link.indexOf('http://t.me/proxy') === 0) {
+                tgLink = link.replace('http://t.me/proxy', 'tg://proxy');
+            } else if (link.indexOf('https://t.me/socks') === 0) {
+                tgLink = link.replace('https://t.me/socks', 'tg://socks');
+            }
+            if (tgLink.indexOf('tg://') === 0) {
+                window.location.href = tgLink;
+            } else {
+                window.open(link, '_blank');
+            }
+        }
+
+        function copyLink(element, link) {
+            navigator.clipboard.writeText(link).then(function() {
+                element.classList.add('copied');
+                var originalName = element.querySelector('.item-name').innerText;
+                element.querySelector('.item-name').innerText = '✅ Скопировано!';
+                var toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(function() {
+                    element.classList.remove('copied');
+                    element.querySelector('.item-name').innerText = originalName;
+                    toast.classList.remove('show');
+                }, 2000);
+            }).catch(function() {
+                var textArea = document.createElement('textarea');
+                textArea.value = link;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('✅ Ссылка скопирована!\n\n' + link);
+            });
         }
     </script>
 </body>
