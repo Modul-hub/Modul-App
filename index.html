@@ -110,8 +110,7 @@
         .tag { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: bold; }
         .tag-mtproto { background: rgba(100,180,255,0.25); color: #64b4ff; }
         .tag-web { background: rgba(100,255,180,0.25); color: #64ffb4; }
-        .tag-happ { background: rgba(255,150,100,0.25); color: #ff9664; }
-        .tag-v2ray { background: rgba(100,200,255,0.25); color: #64c8ff; }
+        .tag-copy { background: rgba(74,222,128,0.25); color: #4ade80; white-space: nowrap; }
         .loading { text-align: center; padding: 40px; color: rgba(255,255,255,0.5); }
         h2 { text-align: center; margin-bottom: 20px; }
         .hint { text-align: center; color: rgba(255,255,255,0.5); margin-bottom: 30px; font-size: 13px; }
@@ -163,7 +162,7 @@
     <div id="subscriptionScreen" class="screen">
         <div class="back-btn" onclick="goBack()">←</div>
         <h2>Subscription</h2>
-        <p class="hint">Нажми на карточку — ссылка скопируется в буфер обмена</p>
+        <p class="hint">Ссылка скопируется в буфер обмена</p>
         <div class="item-list" id="subscriptionList">
             <div class="loading">Загрузка...</div>
         </div>
@@ -226,10 +225,9 @@
             var list = appData.subscriptions || [];
             for (var i = 0; i < list.length; i++) {
                 var s = list[i];
-                var cls = s.app === 'Happ' ? 'tag-happ' : 'tag-v2ray';
                 html += '<div class="item-card" onclick="copyLink(this, \'' + s.link + '\')">';
                 html += '<div class="item-name">' + s.name + '</div>';
-                html += '<span class="tag ' + cls + '">' + s.app + '</span>';
+                html += '<span class="tag tag-copy">📋 Копировать</span>';
                 html += '</div>';
             }
             document.getElementById('subscriptionList').innerHTML = html || '<div class="loading">Пусто</div>';
@@ -248,12 +246,16 @@
             navigator.clipboard.writeText(link).then(function() {
                 element.classList.add('copied');
                 var originalName = element.querySelector('.item-name').innerText;
+                var tag = element.querySelector('.tag-copy');
+                var originalTag = tag.innerText;
                 element.querySelector('.item-name').innerText = '✅ Скопировано!';
+                tag.innerText = '✔ Готово';
                 var toast = document.getElementById('toast');
                 toast.classList.add('show');
                 setTimeout(function() {
                     element.classList.remove('copied');
                     element.querySelector('.item-name').innerText = originalName;
+                    tag.innerText = originalTag;
                     toast.classList.remove('show');
                 }, 2000);
             }).catch(function() {
