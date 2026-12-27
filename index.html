@@ -210,8 +210,8 @@
     <div class="toast" id="toast">✅ Ссылка скопирована!</div>
 
     <script>
-        // Используем GitHub API вместо raw — API не кэширует данные
-        var DATA_URL = 'https://api.github.com/repos/Modul-hub/Modul-App/contents/data.json?ref=main';
+        var API_URL = 'https://api.github.com/repos/Modul-hub/Modul-App/contents/data.json?ref=main';
+        var RAW_URL = 'https://raw.githubusercontent.com/Modul-hub/Modul-App/main/data.json';
         var appData = null;
         var lastUpdateTime = null;
         var isLoading = false;
@@ -237,61 +237,65 @@
             document.getElementById('footer').style.display = 'flex';
         }
 
-        // Декодирование base64 из GitHub API
+        // Надёжное декодирование base64 с поддержкой кириллицы
         function decodeBase64(str) {
-            try {
-                return decodeURIComponent(escape(atob(str.replace(/\n/g, ''))));
-            } catch(e) {
-                console.error('Base64 decode error:', e);
-                return null;
+            var binary = atob(str.replace(/\n/g, ''));
+            var bytes = new Uint8Array(binary.length);
+            for (var i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
             }
+            return new TextDecoder('utf-8').decode(bytes);
+        }
+
+        function finish(type) {
+            lastUpdateTime = new Date();
+            if (type === 'proxy') renderProxies();
+            else renderSubs();
+            updateLastUpdateText(type);
+            isLoading = false;
+        }
+
+        function handleError(type) {
+            if (appData) {
+                if (type === 'proxy') renderProxies();
+                else renderSubs();
+                updateLastUpdateText(type, true);
+            } else {
+                if (type === 'proxy') {
+                    document.getElementById('proxyList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
+                } else {
+                    document.getElementById('subscriptionList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
+                }
+            }
+            isLoading = false;
         }
 
         function autoRefresh(type) {
             if (isLoading) return;
             isLoading = true;
 
-            // Добавляем timestamp чтобы обойти любой кэш
-            var url = DATA_URL + '&_=' + Date.now();
-            fetch(url, {
-                headers: {
-                    'Accept': 'application/vnd.github.v3+json',
-                    'Cache-Control': 'no-cache, no-store, must-revalidate',
-                    'Pragma': 'no-cache'
-                }
-            })
+            // 1) Пробуем GitHub API (без кэша, без кастомных заголовков — чтобы не было CORS preflight)
+            fetch(API_URL + '&_=' + Date.now())
                 .then(function(r){ return r.json(); })
                 .then(function(d){
                     if (d.content) {
-                        var jsonStr = decodeBase64(d.content);
-                        if (jsonStr) {
-                            appData = JSON.parse(jsonStr);
-                            lastUpdateTime = new Date();
-                            if (type === 'proxy') renderProxies();
-                            else renderSubs();
-                            updateLastUpdateText(type);
-                        } else {
-                            throw new Error('Failed to decode');
-                        }
+                        appData = JSON.parse(decodeBase64(d.content));
+                        finish(type);
                     } else {
-                        throw new Error(d.message || 'No content');
+                        throw new Error('no content');
                     }
-                    isLoading = false;
                 })
-                .catch(function(e){
-                    console.error('Ошибка загрузки:', e);
-                    if (appData) {
-                        if (type === 'proxy') renderProxies();
-                        else renderSubs();
-                        updateLastUpdateText(type, true);
-                    } else {
-                        if (type === 'proxy') {
-                            document.getElementById('proxyList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
-                        } else {
-                            document.getElementById('subscriptionList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
-                        }
-                    }
-                    isLoading = false;
+                .catch(function(){
+                    // 2) Fallback: если API упал (лимит/CORS/сеть) — берём с raw
+                    fetch(RAW_URL + '?t=' + Date.now())
+                        .then(function(r){ return r.json(); })
+                        .then(function(d){
+                            appData = d;
+                            finish(type);
+                        })
+                        .catch(function(){
+                            handleError(type);
+                        });
                 });
         }
 
@@ -370,7 +374,6 @@
 
         function openLink(element, link) {
             var tgLink = link;
-            
             if (link.indexOf('https://t.me/proxy') === 0) {
                 tgLink = link.replace('https://t.me/proxy', 'tg://proxy');
             } else if (link.indexOf('http://t.me/proxy') === 0) {
@@ -386,7 +389,6 @@
             } else if (link.indexOf('http://t.me/socks') === 0) {
                 tgLink = link.replace('http://t.me/socks', 'tg://socks');
             }
-            
             if (tgLink.indexOf('tg://') === 0) {
                 window.location.href = tgLink;
             } else {
