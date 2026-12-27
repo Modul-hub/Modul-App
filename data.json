@@ -47,6 +47,12 @@
       "name": "MTProto Plus",
       "type": "MTProto",
       "link": "https://t.me/proxy?server=zzzzzzzzzzzzzzzz.top&port=443&secret=ee7a7a7a7a7a7a7a7a32dee75c442b80cb7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a2e746f70"
+    },
+    {
+      "id": 9,
+      "name": "Modul Proxy",
+      "type": "MTProto",
+      "link": "https://t.me/proxy?server=zzzzzzzzzzzzzzzz.top&port=443&secret=ee7a7a7a7a7a7a7a7a32dee75c442b80cb7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a2e746f70"
     }
   ],
   "subscriptions": [
