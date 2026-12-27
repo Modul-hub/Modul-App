@@ -67,12 +67,6 @@
       "name": "V2RayTun Config #2",
       "app": "V2RayTun",
       "link": "https://example.com/v2ray-sub-2"
-    },
-    {
-      "id": 5,
-      "name": "Подписка VPN",
-      "app": "Универсальная",
-      "link": "https://gist.githubusercontent.com/SlavaKat/a82a9698ff9f2f6dc4798a13e8b69a10/raw/"
     }
   ]
 }
