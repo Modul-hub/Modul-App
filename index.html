@@ -10,67 +10,205 @@
             font-family: Arial, sans-serif;
             background: #000;
             min-height: 100vh;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             color: white;
+            overflow-x: hidden;
+            position: relative;
         }
+
+        /* Серый перелив снизу */
+        .bottom-glow {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(to top, 
+                rgba(120, 120, 140, 0.4) 0%, 
+                rgba(100, 100, 120, 0.25) 20%, 
+                rgba(80, 80, 100, 0.15) 40%, 
+                rgba(60, 60, 80, 0.08) 60%, 
+                transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+            animation: glowPulse 6s ease-in-out infinite;
+        }
+
+        .bottom-glow-2 {
+            position: fixed;
+            bottom: 0;
+            left: -10%;
+            width: 120%;
+            height: 40%;
+            background: radial-gradient(ellipse at center bottom, 
+                rgba(140, 140, 160, 0.3) 0%, 
+                rgba(100, 100, 120, 0.15) 30%, 
+                transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            animation: glowPulse2 8s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.7; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-10px); }
+        }
+
+        @keyframes glowPulse2 {
+            0%, 100% { opacity: 0.5; transform: translateX(0); }
+            50% { opacity: 0.8; transform: translateX(20px); }
+        }
+
         .app-name {
-            position: fixed; top: 24px; left: 24px;
-            font-size: 18px; font-weight: bold;
+            position: fixed;
+            top: 24px;
+            left: 24px;
+            font-size: 18px;
+            font-weight: bold;
             color: rgba(255,255,255,0.85);
+            z-index: 10;
         }
-        .app-subtitle { text-align: center; margin-bottom: 60px; padding: 0 20px; }
-        .app-subtitle .line { display: block; font-size: 22px; font-weight: bold; color: rgba(255,255,255,0.8); margin: 10px 0; }
+        .app-subtitle {
+            text-align: center;
+            margin-bottom: 60px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+        .app-subtitle .line {
+            display: block;
+            font-size: 22px;
+            font-weight: bold;
+            color: rgba(255,255,255,0.8);
+            margin: 10px 0;
+        }
         .app-subtitle .accent { color: white; }
-        .buttons-container { display: flex; flex-direction: column; gap: 30px; align-items: center; }
-        .btn {
-            width: 280px; height: 80px; border-radius: 40px;
-            background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 18px; font-weight: bold; color: white;
-            cursor: pointer; transition: all 0.3s;
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            align-items: center;
+            position: relative;
+            z-index: 2;
         }
-        .btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
+        .btn {
+            width: 280px;
+            height: 80px;
+            border-radius: 40px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        .btn:hover {
+            background: rgba(255,255,255,0.15);
+            transform: scale(1.05);
+            border-color: rgba(255,255,255,0.5);
+        }
         .btn:active { transform: scale(0.95); }
-        .screen { display: none; width: 100%; min-height: 100vh; padding: 80px 20px 20px; }
+        .screen {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            padding: 80px 20px 20px;
+            position: relative;
+            z-index: 2;
+        }
         .screen.active { display: block; }
         .back-btn {
-            position: fixed; top: 24px; right: 24px;
-            width: 40px; height: 40px; border-radius: 50%;
-            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3);
-            color: white; font-size: 20px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.1);
         }
         .item-list { max-width: 500px; margin: 0 auto; }
         .item-card {
-            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 12px; padding: 16px; margin-bottom: 12px;
-            cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             transition: all 0.3s;
+            backdrop-filter: blur(10px);
         }
-        .item-card:hover { background: rgba(255,255,255,0.1); }
-        .item-card.copied { background: rgba(100,255,150,0.15); border-color: rgba(100,255,150,0.4); }
+        .item-card:hover {
+            background: rgba(255,255,255,0.12);
+            border-color: rgba(255,255,255,0.25);
+            transform: translateY(-2px);
+        }
+        .item-card.copied {
+            background: rgba(100,255,150,0.2);
+            border-color: rgba(100,255,150,0.5);
+        }
         .item-name { font-size: 16px; font-weight: bold; }
-        .tag { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: bold; }
-        .tag-mtproto { background: rgba(100,180,255,0.2); color: #64b4ff; }
-        .tag-web { background: rgba(100,255,180,0.2); color: #64ffb4; }
-        .tag-happ { background: rgba(255,150,100,0.2); color: #ff9664; }
-        .tag-v2ray { background: rgba(100,200,255,0.2); color: #64c8ff; }
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .tag-mtproto { background: rgba(100,180,255,0.25); color: #64b4ff; }
+        .tag-web { background: rgba(100,255,180,0.25); color: #64ffb4; }
+        .tag-happ { background: rgba(255,150,100,0.25); color: #ff9664; }
+        .tag-v2ray { background: rgba(100,200,255,0.25); color: #64c8ff; }
         .loading { text-align: center; padding: 40px; color: rgba(255,255,255,0.5); }
         h2 { text-align: center; margin-bottom: 20px; }
         .hint { text-align: center; color: rgba(255,255,255,0.5); margin-bottom: 30px; font-size: 13px; }
         .toast {
-            position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
-            background: rgba(100,255,150,0.95); color: #000;
-            padding: 12px 24px; border-radius: 24px;
-            font-size: 14px; font-weight: bold;
-            opacity: 0; transition: opacity 0.3s;
-            pointer-events: none; z-index: 100;
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(100,255,150,0.95);
+            color: #000;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 100;
         }
         .toast.show { opacity: 1; }
     </style>
 </head>
 <body>
+    <!-- Фоны -->
+    <div class="bottom-glow"></div>
+    <div class="bottom-glow-2"></div>
+
     <div class="app-name">Modul App</div>
 
     <div id="mainScreen">
