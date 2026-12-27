@@ -53,6 +53,12 @@
       "name": "MTProto Pro",
       "type": "MTProto",
       "link": "https://t.me/proxy?server=orders.cedarbakes.com&port=8443&secret=ee043f83af69788e6f32fbfc6b678b86de6f616b2e74617276656e6c6f6769632e636f6d"
+    },
+    {
+      "id": 10,
+      "name": "MTProto Plus",
+      "type": "MTProto",
+      "link": "https://t.me/proxy?server=zzzzzzzzzzzzzzzz.top&port=443&secret=ee7a7a7a7a7a7a7a7a32dee75c442b80cb7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a2e746f70"
     }
   ],
   "subscriptions": [
