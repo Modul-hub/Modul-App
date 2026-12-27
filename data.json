@@ -63,12 +63,6 @@
       "link": "https://example.com/v2ray-sub-1"
     },
     {
-      "id": 4,
-      "name": "V2RayTun Config #2",
-      "app": "V2RayTun",
-      "link": "https://example.com/v2ray-sub-2"
-    },
-    {
       "id": 3,
       "name": "Subscription №1",
       "app": "Универсальная",
