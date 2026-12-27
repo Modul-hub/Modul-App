@@ -21,163 +21,93 @@
 
         /* Серый перелив снизу */
         .bottom-glow {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 50%;
-            background: linear-gradient(to top, 
-                rgba(120, 120, 140, 0.4) 0%, 
-                rgba(100, 100, 120, 0.25) 20%, 
-                rgba(80, 80, 100, 0.15) 40%, 
-                rgba(60, 60, 80, 0.08) 60%, 
+            position: fixed; bottom: 0; left: 0;
+            width: 100%; height: 50%;
+            background: linear-gradient(to top,
+                rgba(120,120,140,0.4) 0%,
+                rgba(100,100,120,0.25) 20%,
+                rgba(80,80,100,0.15) 40%,
+                rgba(60,60,80,0.08) 60%,
                 transparent 100%);
-            pointer-events: none;
-            z-index: 0;
+            pointer-events: none; z-index: 0;
             animation: glowPulse 6s ease-in-out infinite;
         }
-
         .bottom-glow-2 {
-            position: fixed;
-            bottom: 0;
-            left: -10%;
-            width: 120%;
-            height: 40%;
-            background: radial-gradient(ellipse at center bottom, 
-                rgba(140, 140, 160, 0.3) 0%, 
-                rgba(100, 100, 120, 0.15) 30%, 
+            position: fixed; bottom: 0; left: -10%;
+            width: 120%; height: 40%;
+            background: radial-gradient(ellipse at center bottom,
+                rgba(140,140,160,0.3) 0%,
+                rgba(100,100,120,0.15) 30%,
                 transparent 70%);
-            pointer-events: none;
-            z-index: 0;
+            pointer-events: none; z-index: 0;
             animation: glowPulse2 8s ease-in-out infinite;
         }
-
         @keyframes glowPulse {
-            0%, 100% { opacity: 0.7; transform: translateY(0); }
+            0%,100% { opacity: 0.7; transform: translateY(0); }
             50% { opacity: 1; transform: translateY(-10px); }
         }
-
         @keyframes glowPulse2 {
-            0%, 100% { opacity: 0.5; transform: translateX(0); }
+            0%,100% { opacity: 0.5; transform: translateX(0); }
             50% { opacity: 0.8; transform: translateX(20px); }
         }
 
         .app-name {
-            position: fixed;
-            top: 24px;
-            left: 24px;
-            font-size: 18px;
-            font-weight: bold;
-            color: rgba(255,255,255,0.85);
-            z-index: 10;
+            position: fixed; top: 24px; left: 24px;
+            font-size: 18px; font-weight: bold;
+            color: rgba(255,255,255,0.85); z-index: 10;
         }
-        .app-subtitle {
-            text-align: center;
-            margin-bottom: 60px;
-            padding: 0 20px;
-            position: relative;
-            z-index: 2;
-        }
-        .app-subtitle .line {
-            display: block;
-            font-size: 22px;
-            font-weight: bold;
-            color: rgba(255,255,255,0.8);
-            margin: 10px 0;
-        }
+        .app-subtitle { text-align: center; margin-bottom: 60px; padding: 0 20px; position: relative; z-index: 2; }
+        .app-subtitle .line { display: block; font-size: 22px; font-weight: bold; color: rgba(255,255,255,0.8); margin: 10px 0; }
         .app-subtitle .accent { color: white; }
-        .buttons-container {
-            display: flex;
-            flex-direction: column;
-            gap: 30px;
-            align-items: center;
-            position: relative;
-            z-index: 2;
-        }
+
+        .buttons-container { display: flex; flex-direction: column; gap: 30px; align-items: center; position: relative; z-index: 2; }
         .btn {
-            width: 280px;
-            height: 80px;
-            border-radius: 40px;
-            background: rgba(255,255,255,0.1);
-            border: 2px solid rgba(255,255,255,0.3);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            font-weight: bold;
-            color: white;
-            cursor: pointer;
-            transition: all 0.3s;
-            backdrop-filter: blur(10px);
+            width: 280px; height: 80px; border-radius: 40px;
+            background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3);
+            display: flex; align-items: center; justify-content: center; gap: 14px;
+            font-size: 18px; font-weight: bold; color: white;
+            cursor: pointer; transition: all 0.3s; backdrop-filter: blur(10px);
         }
-        .btn:hover {
-            background: rgba(255,255,255,0.15);
-            transform: scale(1.05);
-            border-color: rgba(255,255,255,0.5);
-        }
+        .btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
         .btn:active { transform: scale(0.95); }
-        .screen {
-            display: none;
-            width: 100%;
-            min-height: 100vh;
-            padding: 80px 20px 20px;
-            position: relative;
-            z-index: 2;
+        .btn svg { width: 26px; height: 26px; fill: none; stroke: rgba(255,255,255,0.85); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+        /* Ссылка на Telegram-канал */
+        .footer {
+            position: fixed; bottom: 28px; left: 0; width: 100%;
+            display: flex; justify-content: center; z-index: 2;
         }
+        .tg-link {
+            color: rgba(255,255,255,0.7); font-size: 14px; font-weight: bold; text-decoration: none;
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 24px;
+            padding: 12px 24px; transition: all 0.3s;
+            background: rgba(255,255,255,0.05); backdrop-filter: blur(10px);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .tg-link:hover { color: white; border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.12); transform: scale(1.03); }
+        .tg-link svg { width: 20px; height: 20px; fill: rgba(255,255,255,0.85); flex-shrink: 0; }
+
+        .screen { display: none; width: 100%; min-height: 100vh; padding: 80px 20px 20px; position: relative; z-index: 2; }
         .screen.active { display: block; }
         .back-btn {
-            position: fixed;
-            top: 24px;
-            right: 24px;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.3);
-            color: white;
-            font-size: 20px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 10;
-            backdrop-filter: blur(10px);
+            position: fixed; top: 24px; right: 24px;
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3);
+            color: white; font-size: 20px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; z-index: 10; backdrop-filter: blur(10px);
         }
-        .back-btn:hover {
-            background: rgba(255,255,255,0.2);
-            transform: scale(1.1);
-        }
+        .back-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
         .item-list { max-width: 500px; margin: 0 auto; }
         .item-card {
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 12px;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: all 0.3s;
-            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px; padding: 16px; margin-bottom: 12px; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+            transition: all 0.3s; backdrop-filter: blur(10px);
         }
-        .item-card:hover {
-            background: rgba(255,255,255,0.12);
-            border-color: rgba(255,255,255,0.25);
-            transform: translateY(-2px);
-        }
-        .item-card.copied {
-            background: rgba(100,255,150,0.2);
-            border-color: rgba(100,255,150,0.5);
-        }
+        .item-card:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); transform: translateY(-2px); }
+        .item-card.copied { background: rgba(100,255,150,0.2); border-color: rgba(100,255,150,0.5); }
         .item-name { font-size: 16px; font-weight: bold; }
-        .tag {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: bold;
-        }
+        .tag { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: bold; }
         .tag-mtproto { background: rgba(100,180,255,0.25); color: #64b4ff; }
         .tag-web { background: rgba(100,255,180,0.25); color: #64ffb4; }
         .tag-happ { background: rgba(255,150,100,0.25); color: #ff9664; }
@@ -186,26 +116,20 @@
         h2 { text-align: center; margin-bottom: 20px; }
         .hint { text-align: center; color: rgba(255,255,255,0.5); margin-bottom: 30px; font-size: 13px; }
         .toast {
-            position: fixed;
-            bottom: 80px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(100,255,150,0.95);
-            color: #000;
-            padding: 12px 24px;
-            border-radius: 24px;
-            font-size: 14px;
-            font-weight: bold;
-            opacity: 0;
-            transition: opacity 0.3s;
-            pointer-events: none;
-            z-index: 100;
+            position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+            background: rgba(100,255,150,0.95); color: #000;
+            padding: 12px 24px; border-radius: 24px; font-size: 14px; font-weight: bold;
+            opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100;
         }
         .toast.show { opacity: 1; }
+
+        @media (max-width: 400px) {
+            .btn { width: 240px; height: 72px; font-size: 16px; }
+            .app-subtitle .line { font-size: 19px; }
+        }
     </style>
 </head>
 <body>
-    <!-- Фоны -->
     <div class="bottom-glow"></div>
     <div class="bottom-glow-2"></div>
 
@@ -217,8 +141,14 @@
             <span class="line">и <span class="accent">Subscription</span></span>
         </div>
         <div class="buttons-container">
-            <div class="btn" onclick="showProxy()">Telegram Proxy</div>
-            <div class="btn" onclick="showSubscription()">Subscription</div>
+            <div class="btn" onclick="showProxy()">
+                <svg viewBox="0 0 24 24"><path d="M21.5 4.5L2.5 12.5l6 2 2 6 11-16z"/><path d="M8.5 14.5L12 20.5"/></svg>
+                Telegram Proxy
+            </div>
+            <div class="btn" onclick="showSubscription()">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10"/><path d="M7 12h6"/><path d="M7 16h4"/></svg>
+                Subscription
+            </div>
         </div>
     </div>
 
@@ -239,6 +169,13 @@
         </div>
     </div>
 
+    <div class="footer" id="footer">
+        <a class="tg-link" href="https://t.me/ModulAP" target="_blank">
+            <svg viewBox="0 0 24 24"><path d="M21.5 4.5L2.5 12.5l6 2 2 6 11-16z"/></svg>
+            Наш Telegram-канал
+        </a>
+    </div>
+
     <div class="toast" id="toast">✅ Ссылка скопирована!</div>
 
     <script>
@@ -247,6 +184,7 @@
 
         function showProxy() {
             document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('footer').style.display = 'none';
             document.getElementById('proxyScreen').classList.add('active');
             if (!appData) {
                 fetch(DATA_URL).then(function(r){return r.json();}).then(function(d){appData=d;renderProxies();});
@@ -255,6 +193,7 @@
 
         function showSubscription() {
             document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('footer').style.display = 'none';
             document.getElementById('subscriptionScreen').classList.add('active');
             if (!appData) {
                 fetch(DATA_URL).then(function(r){return r.json();}).then(function(d){appData=d;renderSubs();});
@@ -265,6 +204,7 @@
             document.getElementById('proxyScreen').classList.remove('active');
             document.getElementById('subscriptionScreen').classList.remove('active');
             document.getElementById('mainScreen').style.display = 'block';
+            document.getElementById('footer').style.display = 'flex';
         }
 
         function renderProxies() {
@@ -297,18 +237,11 @@
 
         function openLink(element, link) {
             var tgLink = link;
-            if (link.indexOf('https://t.me/proxy') === 0) {
-                tgLink = link.replace('https://t.me/proxy', 'tg://proxy');
-            } else if (link.indexOf('http://t.me/proxy') === 0) {
-                tgLink = link.replace('http://t.me/proxy', 'tg://proxy');
-            } else if (link.indexOf('https://t.me/socks') === 0) {
-                tgLink = link.replace('https://t.me/socks', 'tg://socks');
-            }
-            if (tgLink.indexOf('tg://') === 0) {
-                window.location.href = tgLink;
-            } else {
-                window.open(link, '_blank');
-            }
+            if (link.indexOf('https://t.me/proxy') === 0) { tgLink = link.replace('https://t.me/proxy', 'tg://proxy'); }
+            else if (link.indexOf('http://t.me/proxy') === 0) { tgLink = link.replace('http://t.me/proxy', 'tg://proxy'); }
+            else if (link.indexOf('https://t.me/socks') === 0) { tgLink = link.replace('https://t.me/socks', 'tg://socks'); }
+            if (tgLink.indexOf('tg://') === 0) { window.location.href = tgLink; }
+            else { window.open(link, '_blank'); }
         }
 
         function copyLink(element, link) {
