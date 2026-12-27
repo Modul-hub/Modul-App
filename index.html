@@ -182,26 +182,24 @@
             document.getElementById('proxyList').innerHTML = html || '<div class="loading">Пусто</div>';
         }
 
-        function renderSubs() {
-            var html = '';
-            var list = appData.subscriptions || [];
-            for (var i = 0; i < list.length; i++) {
-                var s = list[i];
-                var cls = s.app === 'Happ' ? 'tag-happ' : 'tag-v2ray';
-                html += '<div class="item-card" onclick="openLink(\'' + s.link + '\')">';
-                html += '<div class="item-name">' + s.name + '</div>';
-                html += '<span class="tag ' + cls + '">' + s.app + '</span>';
-                html += '</div>';
-            }
-            document.getElementById('subscriptionList').innerHTML = html || '<div class="loading">Пусто</div>';
-        }
-
         function openLink(link) {
-            if (link.indexOf('tg://') === 0) {
-                window.location.href = link;
-            } else {
-                window.open(link, '_blank');
-            }
+    // Превращаем https://t.me/proxy в tg://proxy (чтобы открылось приложение Telegram)
+    var tgLink = link;
+    if (link.indexOf('https://t.me/proxy') === 0) {
+        tgLink = link.replace('https://t.me/proxy', 'tg://proxy');
+    } else if (link.indexOf('http://t.me/proxy') === 0) {
+        tgLink = link.replace('http://t.me/proxy', 'tg://proxy');
+    } else if (link.indexOf('https://t.me/socks') === 0) {
+        tgLink = link.replace('https://t.me/socks', 'tg://socks');
+    }
+
+    // Если это ссылка Telegram (tg://) — открываем приложение
+    if (tgLink.indexOf('tg://') === 0) {
+        window.location.href = tgLink;
+    } else {
+        // Обычный веб-прокси (https://webproxy...) — открываем в браузере
+        window.open(link, '_blank');
+    }
         }
     </script>
 </body>
