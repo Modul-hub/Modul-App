@@ -1,12 +1,6 @@
 {
   "telegram_proxy": [
     {
-      "id": 2,
-      "name": "Proxy #2",
-      "type": "MTProto",
-      "link": "tg://proxy?server=98.76.54.32&port=8443&secret=eeabcdef1234567890abcdef1234567890"
-    },
-    {
       "id": 3,
       "name": "Proxy #3",
       "type": "MTProto",
