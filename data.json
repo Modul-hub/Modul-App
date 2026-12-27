@@ -67,6 +67,12 @@
       "name": "Subscription №1",
       "app": "Универсальная",
       "link": "https://gist.githubusercontent.com/SlavaKat/a82a9698ff9f2f6dc4798a13e8b69a10/raw/"
+    },
+    {
+      "id": 3,
+      "name": "Подписка #1",
+      "app": "Универсальная",
+      "link": "https://gist.githubusercontent.com/SlavaKat/a82a9698ff9f2f6dc4798a13e8b69a10/raw/"
     }
   ]
 }
