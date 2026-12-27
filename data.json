@@ -1,78 +1,21 @@
 {
   "telegram_proxy": [
-    {
-      "id": 4,
-      "name": "Proxy #4",
-      "type": "MTProto",
-      "link": "tg://proxy?server=55.66.77.88&port=443&secret=eeaaaabbbbccccddddeeeeffff00001111"
-    },
-    {
-      "id": 5,
-      "name": "Proxy #5",
-      "type": "MTProto",
-      "link": "tg://proxy?server=99.88.77.66&port=8443&secret=ee22223333444455556666777788889999"
-    },
-    {
-      "id": 6,
-      "name": "WEB Proxy #1",
-      "type": "WEB",
-      "link": "https://webproxy1.example.com"
-    },
-    {
-      "id": 7,
-      "name": "WEB Proxy #2",
-      "type": "WEB",
-      "link": "https://webproxy2.example.com"
-    },
-    {
-      "id": 8,
-      "name": "Proxy #6",
-      "type": "MTProto",
-      "link": "tg://proxy?server=10.20.30.40&port=443&secret=eeddddccccbbbbaaaa9999888877776666"
-    },
-    {
-      "id": 9,
-      "name": "Proxy #7",
-      "type": "MTProto",
-      "link": "tg://proxy?server=50.60.70.80&port=443&secret=ee1234abcd5678ef901234abcd5678ef90"
-    },
-    {
-      "id": 10,
-      "name": "MTProto Pro",
-      "type": "MTProto",
-      "link": "https://t.me/proxy?server=orders.cedarbakes.com&port=8443&secret=ee043f83af69788e6f32fbfc6b678b86de6f616b2e74617276656e6c6f6769632e636f6d"
-    },
-    {
-      "id": 10,
-      "name": "MTProto PL",
-      "type": "MTProto",
-      "link": "https://t.me/proxy?server=zzzzzzzzzzzzzzzz.top&port=443&secret=ee7a7a7a7a7a7a7a7a32dee75c442b80cb7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a2e746f70"
-    },
-    {
-      "id": 9,
-      "name": "Modul Proxy",
-      "type": "MTProto",
-      "link": "https://t.me/proxy?server=zzzzzzzzzzzzzzzz.top&port=443&secret=ee7a7a7a7a7a7a7a7a32dee75c442b80cb7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a2e746f70"
-    }
+    { "id": 1, "name": "MTProto #1", "type": "MTProto", "link": "https://t.me/proxy?server=149.154.167.51&port=443&secret=ee000000000000000000000000000001" },
+    { "id": 2, "name": "MTProto #2", "type": "MTProto", "link": "https://t.me/proxy?server=149.154.167.91&port=443&secret=ee000000000000000000000000000002" },
+    { "id": 3, "name": "MTProto #3", "type": "MTProto", "link": "https://t.me/proxy?server=149.154.167.50&port=443&secret=ee000000000000000000000000000003" },
+    { "id": 4, "name": "MTProto #4", "type": "MTProto", "link": "https://t.me/proxy?server=149.154.167.92&port=443&secret=ee000000000000000000000000000004" },
+    { "id": 5, "name": "MTProto #5", "type": "MTProto", "link": "https://t.me/proxy?server=149.154.167.40&port=443&secret=ee000000000000000000000000000005" },
+    { "id": 6, "name": "WEB Proxy #1", "type": "WEB", "link": "https://t.me/socks?server=149.154.167.51&port=1080" },
+    { "id": 7, "name": "WEB Proxy #2", "type": "WEB", "link": "https://t.me/socks?server=149.154.167.91&port=1080" },
+    { "id": 8, "name": "WEB Proxy #3", "type": "WEB", "link": "https://t.me/socks?server=149.154.167.50&port=1080" },
+    { "id": 9, "name": "WEB Proxy #4", "type": "WEB", "link": "https://t.me/socks?server=149.154.167.92&port=1080" },
+    { "id": 10, "name": "WEB Proxy #5", "type": "WEB", "link": "https://t.me/socks?server=149.154.167.40&port=1080" }
   ],
   "subscriptions": [
-    {
-      "id": 2,
-      "name": "V2RayTun Config #1",
-      "app": "V2RayTun",
-      "link": "https://example.com/v2ray-sub-1"
-    },
-    {
-      "id": 3,
-      "name": "Subscription №1",
-      "app": "Универсальная",
-      "link": "https://gist.githubusercontent.com/SlavaKat/a82a9698ff9f2f6dc4798a13e8b69a10/raw/"
-    },
-    {
-      "id": 3,
-      "name": "Подписка #1",
-      "app": "Универсальная",
-      "link": "https://gist.githubusercontent.com/SlavaKat/a82a9698ff9f2f6dc4798a13e8b69a10/raw/"
-    }
+    { "id": 1, "name": "Подписка #1", "app": "Универсальная", "link": "https://example.com/sub-1" },
+    { "id": 2, "name": "Подписка #2", "app": "Универсальная", "link": "https://example.com/sub-2" },
+    { "id": 3, "name": "Подписка #3", "app": "Универсальная", "link": "https://example.com/sub-3" },
+    { "id": 4, "name": "Подписка #4", "app": "Универсальная", "link": "https://example.com/sub-4" },
+    { "id": 5, "name": "Подписка #5", "app": "Универсальная", "link": "https://example.com/sub-5" }
   ]
 }
