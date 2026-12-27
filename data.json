@@ -79,6 +79,12 @@
       "name": "Happ Config #3",
       "app": "Happ",
       "link": "https://example.com/happ-sub-3"
+    },
+    {
+      "id": 5,
+      "name": "Подписка VPN",
+      "app": "Универсальная",
+      "link": "https://gist.githubusercontent.com/SlavaKat/a82a9698ff9f2f6dc4798a13e8b69a10/raw/"
     }
   ]
 }
