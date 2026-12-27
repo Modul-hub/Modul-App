@@ -10,19 +10,23 @@ body{background:#000;color:#fff;min-height:100vh;padding:20px}
 h1{font-size:20px;margin-bottom:6px}
 .sub{color:rgba(255,255,255,.5);font-size:13px;margin-bottom:20px}
 .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px;margin-bottom:14px}
+.card.editing{border-color:#4ade80;background:rgba(74,222,128,.08)}
 label{display:block;font-size:12px;color:rgba(255,255,255,.6);margin:10px 0 4px}
 input,select{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:12px;color:#fff;font-size:15px}
+input:focus,select:focus{outline:none;border-color:#4ade80}
 button{width:100%;margin-top:12px;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:bold;cursor:pointer}
 .save{background:#4ade80;color:#000}
 .add{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)}
-.row{display:flex;gap:10px}
-.row button{margin-top:0}
-.del{background:rgba(255,80,80,.2);color:#ff6464;border:1px solid rgba(255,80,80,.4);width:auto;padding:6px 12px;font-size:12px}
+.cancel{background:rgba(255,150,50,.2);color:#ffa050;border:1px solid rgba(255,150,50,.4)}
+.del{background:rgba(255,80,80,.2);color:#ff6464;border:1px solid rgba(255,80,80,.4);width:auto;padding:6px 12px;font-size:12px;border-radius:8px}
+.edit{background:rgba(100,180,255,.2);color:#64b4ff;border:1px solid rgba(100,180,255,.4);width:auto;padding:6px 12px;font-size:12px;border-radius:8px;margin-right:6px}
 .item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
 .item:last-child{border-bottom:none}
+.item-name{flex:1;margin-right:8px}
 .status{font-size:13px;margin-top:10px;min-height:18px}
 .ok{color:#4ade80}.err{color:#ff6464}
 h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
+.edit-mode-title{color:#4ade80}
 </style>
 </head>
 <body>
@@ -34,30 +38,36 @@ h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
 <input type="password" id="token" placeholder="ghp_xxxxx">
 </div>
 
-<div class="card">
-<h2>➕ Добавить Telegram Proxy</h2>
-<label>Название (например: Proxy #1)</label>
+<div class="card" id="proxyCard">
+<h2 id="proxyTitle">➕ Добавить Telegram Proxy</h2>
+<label>Название</label>
 <input id="pName" placeholder="Proxy #1">
 <label>Ссылка (tg://... или https://...)</label>
 <input id="pLink" placeholder="tg://proxy?server=...">
 <label>Тип</label>
 <select id="pType"><option value="MTProto">MTProto</option><option value="WEB">WEB</option></select>
-<button class="add" onclick="addProxy()">Добавить прокси</button>
+<button class="save" id="pBtn" onclick="saveProxy()">Добавить прокси</button>
+<button class="cancel" id="pCancel" onclick="cancelEdit('proxy')" style="display:none">Отмена редактирования</button>
 </div>
 
-<div class="card">
-<h2>➕ Добавить Subscription</h2>
-<label>Название (например: Подписка #1)</label>
+<div class="card" id="subCard">
+<h2 id="subTitle">➕ Добавить Subscription</h2>
+<label>Название</label>
 <input id="sName" placeholder="Подписка #1">
 <label>Ссылка на подписку</label>
 <input id="sLink" placeholder="https://...">
-<button class="add" onclick="addSub()">Добавить подписку</button>
+<button class="save" id="sBtn" onclick="saveSub()">Добавить подписку</button>
+<button class="cancel" id="sCancel" onclick="cancelEdit('sub')" style="display:none">Отмена редактирования</button>
 </div>
 
 <div class="card">
-<h2>📋 Текущий список</h2>
-<div id="list">Загрузка...</div>
-<button class="add" onclick="load()">🔄 Обновить список</button>
+<h2>📋 Telegram Proxy</h2>
+<div id="proxyList">Загрузка...</div>
+</div>
+
+<div class="card">
+<h2>📋 Subscription</h2>
+<div id="subList">Загрузка...</div>
 </div>
 
 <div class="status" id="status"></div>
@@ -67,31 +77,39 @@ var OWNER='Modul-hub', REPO='Modul-App', FILE='data.json';
 var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+FILE;
 var data={telegram_proxy:[],subscriptions:[]};
 var sha='';
+var editMode={proxy:null,sub:null};
+
 var token=document.getElementById('token');
 token.value=localStorage.getItem('gh_token')||'';
 token.addEventListener('input',function(){localStorage.setItem('gh_token',this.value);});
 
-function msg(t,ok){var s=document.getElementById('status');s.innerText=t;s.className='status '+(ok?'ok':'err');}
+function msg(t,ok){var s=document.getElementById('status');s.innerText=t;s.className='status '+(ok?'ok':'err');setTimeout(function(){s.innerText='';},4000);}
 
 function load(){
+  if(!token.value){msg('Введи GitHub Token',0);return;}
   fetch(API,{headers:{'Authorization':'Bearer '+token.value,'Accept':'application/vnd.github+json'}})
   .then(function(r){return r.json();})
   .then(function(j){
     if(j.content){sha=j.sha;data=JSON.parse(decodeURIComponent(escape(atob(j.content))));render();msg('Загружено ✅',1);}
-    else msg('Ошибка загрузки: '+(j.message||'нет доступа'),0);
+    else msg('Ошибка: '+(j.message||'нет доступа'),0);
   })
   .catch(function(e){msg('Ошибка сети: '+e,0);});
 }
 
 function render(){
-  var h='';
+  // Proxy list
+  var ph='';
   (data.telegram_proxy||[]).forEach(function(p,i){
-    h+='<div class="item"><span>🔌 '+p.name+' ('+p.type+')</span><button class="del" onclick="delP('+i+')">удалить</button></div>';
+    ph+='<div class="item"><span class="item-name">🔌 '+p.name+' <span style="color:rgba(255,255,255,.4);font-size:12px">('+p.type+')</span></span><button class="edit" onclick="editProxy('+i+')">✏️</button><button class="del" onclick="delP('+i+')">🗑️</button></div>';
   });
+  document.getElementById('proxyList').innerHTML=ph||'<div style="color:rgba(255,255,255,.4);font-size:13px">Пусто</div>';
+
+  // Sub list
+  var sh='';
   (data.subscriptions||[]).forEach(function(s,i){
-    h+='<div class="item"><span>📄 '+s.name+'</span><button class="del" onclick="delS('+i+')">удалить</button></div>';
+    sh+='<div class="item"><span class="item-name">📄 '+s.name+'</span><button class="edit" onclick="editSub('+i+')">✏️</button><button class="del" onclick="delS('+i+')">🗑️</button></div>';
   });
-  document.getElementById('list').innerHTML=h||'<div style="color:rgba(255,255,255,.4)">Пусто</div>';
+  document.getElementById('subList').innerHTML=sh||'<div style="color:rgba(255,255,255,.4);font-size:13px">Пусто</div>';
 }
 
 function save(){
@@ -106,28 +124,114 @@ function save(){
   .catch(function(e){msg('Ошибка сети: '+e,0);});
 }
 
-function addProxy(){
-  var n=document.getElementById('pName').value, l=document.getElementById('pLink').value, t=document.getElementById('pType').value;
+function saveProxy(){
+  var n=document.getElementById('pName').value.trim();
+  var l=document.getElementById('pLink').value.trim();
+  var t=document.getElementById('pType').value;
   if(!n||!l){msg('Заполни название и ссылку',0);return;}
-  var id=(data.telegram_proxy||[]).length+1;
-  data.telegram_proxy=data.telegram_proxy||[];
-  data.telegram_proxy.push({id:id,name:n,type:t,link:l});
-  document.getElementById('pName').value='';document.getElementById('pLink').value='';
+
+  if(editMode.proxy!==null){
+    // Редактирование существующего
+    data.telegram_proxy[editMode.proxy].name=n;
+    data.telegram_proxy[editMode.proxy].link=l;
+    data.telegram_proxy[editMode.proxy].type=t;
+    msg('Прокси обновлён ✅',1);
+    cancelEdit('proxy');
+  } else {
+    // Добавление нового
+    var id=(data.telegram_proxy||[]).length+1;
+    data.telegram_proxy=data.telegram_proxy||[];
+    data.telegram_proxy.push({id:id,name:n,type:t,link:l});
+    msg('Прокси добавлен ✅',1);
+  }
+  document.getElementById('pName').value='';
+  document.getElementById('pLink').value='';
   render();save();
 }
 
-function addSub(){
-  var n=document.getElementById('sName').value, l=document.getElementById('sLink').value;
+function saveSub(){
+  var n=document.getElementById('sName').value.trim();
+  var l=document.getElementById('sLink').value.trim();
   if(!n||!l){msg('Заполни название и ссылку',0);return;}
-  var id=(data.subscriptions||[]).length+1;
-  data.subscriptions=data.subscriptions||[];
-  data.subscriptions.push({id:id,name:n,app:'Универсальная',link:l});
-  document.getElementById('sName').value='';document.getElementById('sLink').value='';
+
+  if(editMode.sub!==null){
+    // Редактирование существующего
+    data.subscriptions[editMode.sub].name=n;
+    data.subscriptions[editMode.sub].link=l;
+    msg('Подписка обновлена ✅',1);
+    cancelEdit('sub');
+  } else {
+    // Добавление нового
+    var id=(data.subscriptions||[]).length+1;
+    data.subscriptions=data.subscriptions||[];
+    data.subscriptions.push({id:id,name:n,app:'Универсальная',link:l});
+    msg('Подписка добавлена ✅',1);
+  }
+  document.getElementById('sName').value='';
+  document.getElementById('sLink').value='';
   render();save();
 }
 
-function delP(i){data.telegram_proxy.splice(i,1);render();save();}
-function delS(i){data.subscriptions.splice(i,1);render();save();}
+function editProxy(i){
+  var p=data.telegram_proxy[i];
+  document.getElementById('pName').value=p.name;
+  document.getElementById('pLink').value=p.link;
+  document.getElementById('pType').value=p.type;
+  editMode.proxy=i;
+  document.getElementById('proxyTitle').innerText='✏️ Редактировать: '+p.name;
+  document.getElementById('pBtn').innerText='Сохранить изменения';
+  document.getElementById('pCancel').style.display='block';
+  document.getElementById('proxyCard').classList.add('editing');
+  document.getElementById('proxyCard').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function editSub(i){
+  var s=data.subscriptions[i];
+  document.getElementById('sName').value=s.name;
+  document.getElementById('sLink').value=s.link;
+  editMode.sub=i;
+  document.getElementById('subTitle').innerText='✏️ Редактировать: '+s.name;
+  document.getElementById('sBtn').innerText='Сохранить изменения';
+  document.getElementById('sCancel').style.display='block';
+  document.getElementById('subCard').classList.add('editing');
+  document.getElementById('subCard').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function cancelEdit(type){
+  if(type==='proxy'){
+    editMode.proxy=null;
+    document.getElementById('proxyTitle').innerText='➕ Добавить Telegram Proxy';
+    document.getElementById('pBtn').innerText='Добавить прокси';
+    document.getElementById('pCancel').style.display='none';
+    document.getElementById('proxyCard').classList.remove('editing');
+    document.getElementById('pName').value='';
+    document.getElementById('pLink').value='';
+  } else {
+    editMode.sub=null;
+    document.getElementById('subTitle').innerText='➕ Добавить Subscription';
+    document.getElementById('sBtn').innerText='Добавить подписку';
+    document.getElementById('sCancel').style.display='none';
+    document.getElementById('subCard').classList.remove('editing');
+    document.getElementById('sName').value='';
+    document.getElementById('sLink').value='';
+  }
+}
+
+function delP(i){
+  if(confirm('Удалить '+data.telegram_proxy[i].name+'?')){
+    data.telegram_proxy.splice(i,1);
+    if(editMode.proxy===i) cancelEdit('proxy');
+    render();save();
+  }
+}
+
+function delS(i){
+  if(confirm('Удалить '+data.subscriptions[i].name+'?')){
+    data.subscriptions.splice(i,1);
+    if(editMode.sub===i) cancelEdit('sub');
+    render();save();
+  }
+}
 
 load();
 </script>
