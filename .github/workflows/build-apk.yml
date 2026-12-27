@@ -38,6 +38,16 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync
 
+      - name: Set Custom App Icon
+        run: |
+          for folder in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p android/app/src/main/res/$folder
+            cp ic_launcher.png android/app/src/main/res/$folder/ic_launcher.png
+            cp ic_launcher.png android/app/src/main/res/$folder/ic_launcher_round.png
+            cp ic_launcher.png android/app/src/main/res/$folder/ic_launcher_foreground.png
+          done
+          echo "Icon copied to all folders"
+
       - name: Build debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
 
