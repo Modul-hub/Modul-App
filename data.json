@@ -1,0 +1,21 @@
+{
+  "telegram_proxy": [
+    { "id": 1, "name": "MTProto Proxy #1", "server": "mtproto1.example.com", "port": 443, "secret": "abc123", "type": "MTProto", "country": "🇺🇸 США", "speed": "Высокая" },
+    { "id": 2, "name": "MTProto Proxy #2", "server": "mtproto2.example.com", "port": 8443, "secret": "xyz789", "type": "MTProto", "country": "🇩🇪 Германия", "speed": "Средняя" },
+    { "id": 3, "name": "WEB Proxy #1", "url": "https://webproxy1.example.com", "type": "WEB", "country": "🇳🇱 Нидерланды", "speed": "Высокая" },
+    { "id": 4, "name": "MTProto Proxy #3", "server": "mtproto3.example.com", "port": 443, "secret": "def456", "type": "MTProto", "country": "🇯🇵 Япония", "speed": "Средняя" },
+    { "id": 5, "name": "WEB Proxy #2", "url": "https://webproxy2.example.com", "type": "WEB", "country": "🇬🇧 Великобритания", "speed": "Высокая" },
+    { "id": 6, "name": "MTProto Proxy #4", "server": "mtproto4.example.com", "port": 8443, "secret": "ghi789", "type": "MTProto", "country": "🇫🇷 Франция", "speed": "Низкая" },
+    { "id": 7, "name": "MTProto Proxy #5", "server": "mtproto5.example.com", "port": 443, "secret": "jkl012", "type": "MTProto", "country": "🇨🇦 Канада", "speed": "Высокая" },
+    { "id": 8, "name": "WEB Proxy #3", "url": "https://webproxy3.example.com", "type": "WEB", "country": "🇸🇬 Сингапур", "speed": "Средняя" },
+    { "id": 9, "name": "MTProto Proxy #6", "server": "mtproto6.example.com", "port": 443, "secret": "mno345", "type": "MTProto", "country": "🇦🇺 Австралия", "speed": "Высокая" },
+    { "id": 10, "name": "MTProto Proxy #7", "server": "mtproto7.example.com", "port": 8443, "secret": "pqr678", "type": "MTProto", "country": "🇰🇷 Корея", "speed": "Средняя" }
+  ],
+  "subscriptions": [
+    { "id": 1, "name": "Happ Config #1", "url": "https://example.com/happ-sub-1", "app": "Happ", "country": "🇺🇸 США" },
+    { "id": 2, "name": "V2RayTun Config #1", "url": "https://example.com/v2ray-sub-1", "app": "V2RayTun", "country": "🇩🇪 Германия" },
+    { "id": 3, "name": "Happ Config #2", "url": "https://example.com/happ-sub-2", "app": "Happ", "country": "🇳🇱 Нидерланды" },
+    { "id": 4, "name": "V2RayTun Config #2", "url": "https://example.com/v2ray-sub-2", "app": "V2RayTun", "country": "🇯🇵 Япония" },
+    { "id": 5, "name": "Happ Config #3", "url": "https://example.com/happ-sub-3", "app": "Happ", "country": "🇬🇧 Великобритания" }
+  ]
+}
