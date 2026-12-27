@@ -1,21 +1,96 @@
 {
   "telegram_proxy": [
-    { "id": 1, "name": "MTProto #1", "type": "MTProto", "link": "https://t.me/proxy?server=149.154.167.51&port=443&secret=ee000000000000000000000000000001" },
-    { "id": 2, "name": "MTProto #2", "type": "MTProto", "link": "https://t.me/proxy?server=149.154.167.91&port=443&secret=ee000000000000000000000000000002" },
-    { "id": 3, "name": "MTProto #3", "type": "MTProto", "link": "https://t.me/proxy?server=149.154.167.50&port=443&secret=ee000000000000000000000000000003" },
-    { "id": 4, "name": "MTProto #4", "type": "MTProto", "link": "https://t.me/proxy?server=149.154.167.92&port=443&secret=ee000000000000000000000000000004" },
-    { "id": 5, "name": "MTProto #5", "type": "MTProto", "link": "https://t.me/proxy?server=149.154.167.40&port=443&secret=ee000000000000000000000000000005" },
-    { "id": 6, "name": "WEB Proxy #1", "type": "WEB", "link": "https://t.me/socks?server=149.154.167.51&port=1080" },
-    { "id": 7, "name": "WEB Proxy #2", "type": "WEB", "link": "https://t.me/socks?server=149.154.167.91&port=1080" },
-    { "id": 8, "name": "WEB Proxy #3", "type": "WEB", "link": "https://t.me/socks?server=149.154.167.50&port=1080" },
-    { "id": 9, "name": "WEB Proxy #4", "type": "WEB", "link": "https://t.me/socks?server=149.154.167.92&port=1080" },
-    { "id": 10, "name": "WEB Proxy #5", "type": "WEB", "link": "https://t.me/socks?server=149.154.167.40&port=1080" }
+    {
+      "id": 1,
+      "name": "MTProto #1",
+      "type": "MTProto",
+      "link": "https://t.me/proxy?server=149.154.167.51&port=443&secret=ee000000000000000000000000000001"
+    },
+    {
+      "id": 2,
+      "name": "MTProto #2",
+      "type": "MTProto",
+      "link": "https://t.me/proxy?server=149.154.167.91&port=443&secret=ee000000000000000000000000000002"
+    },
+    {
+      "id": 3,
+      "name": "MTProto #3",
+      "type": "MTProto",
+      "link": "https://t.me/proxy?server=149.154.167.50&port=443&secret=ee000000000000000000000000000003"
+    },
+    {
+      "id": 4,
+      "name": "MTProto #4",
+      "type": "MTProto",
+      "link": "https://t.me/proxy?server=149.154.167.92&port=443&secret=ee000000000000000000000000000004"
+    },
+    {
+      "id": 5,
+      "name": "MTProto #5",
+      "type": "MTProto",
+      "link": "https://t.me/proxy?server=149.154.167.40&port=443&secret=ee000000000000000000000000000005"
+    },
+    {
+      "id": 6,
+      "name": "WEB Proxy #1",
+      "type": "WEB",
+      "link": "https://t.me/webproxy?server=rus.evpn.me%2F0a74dd372669d62e&secret=cOleMfedvI0fLMhsTTDV8w8"
+    },
+    {
+      "id": 7,
+      "name": "WEB Proxy #2",
+      "type": "WEB",
+      "link": "https://t.me/socks?server=149.154.167.91&port=1080"
+    },
+    {
+      "id": 8,
+      "name": "WEB Proxy #3",
+      "type": "WEB",
+      "link": "https://t.me/socks?server=149.154.167.50&port=1080"
+    },
+    {
+      "id": 9,
+      "name": "WEB Proxy #4",
+      "type": "WEB",
+      "link": "https://t.me/socks?server=149.154.167.92&port=1080"
+    },
+    {
+      "id": 10,
+      "name": "WEB Proxy #5",
+      "type": "WEB",
+      "link": "https://t.me/socks?server=149.154.167.40&port=1080"
+    }
   ],
   "subscriptions": [
-    { "id": 1, "name": "Подписка #1", "app": "Универсальная", "link": "https://example.com/sub-1" },
-    { "id": 2, "name": "Подписка #2", "app": "Универсальная", "link": "https://example.com/sub-2" },
-    { "id": 3, "name": "Подписка #3", "app": "Универсальная", "link": "https://example.com/sub-3" },
-    { "id": 4, "name": "Подписка #4", "app": "Универсальная", "link": "https://example.com/sub-4" },
-    { "id": 5, "name": "Подписка #5", "app": "Универсальная", "link": "https://example.com/sub-5" }
+    {
+      "id": 1,
+      "name": "Подписка #1",
+      "app": "Универсальная",
+      "link": "https://example.com/sub-1"
+    },
+    {
+      "id": 2,
+      "name": "Подписка #2",
+      "app": "Универсальная",
+      "link": "https://example.com/sub-2"
+    },
+    {
+      "id": 3,
+      "name": "Подписка #3",
+      "app": "Универсальная",
+      "link": "https://example.com/sub-3"
+    },
+    {
+      "id": 4,
+      "name": "Подписка #4",
+      "app": "Универсальная",
+      "link": "https://example.com/sub-4"
+    },
+    {
+      "id": 5,
+      "name": "Подписка #5",
+      "app": "Универсальная",
+      "link": "https://example.com/sub-5"
+    }
   ]
 }
