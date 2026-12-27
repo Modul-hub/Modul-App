@@ -63,12 +63,6 @@
       "link": "https://example.com/v2ray-sub-1"
     },
     {
-      "id": 3,
-      "name": "Happ Config #2",
-      "app": "Happ",
-      "link": "https://example.com/happ-sub-2"
-    },
-    {
       "id": 4,
       "name": "V2RayTun Config #2",
       "app": "V2RayTun",
