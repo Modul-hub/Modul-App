@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modul Admin</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#000;color:#fff;min-height:100vh;padding:20px}
+h1{font-size:20px;margin-bottom:6px}
+.sub{color:rgba(255,255,255,.5);font-size:13px;margin-bottom:20px}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:12px;color:rgba(255,255,255,.6);margin:10px 0 4px}
+input,select{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:12px;color:#fff;font-size:15px}
+button{width:100%;margin-top:12px;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:bold;cursor:pointer}
+.save{background:#4ade80;color:#000}
+.add{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.row{display:flex;gap:10px}
+.row button{margin-top:0}
+.del{background:rgba(255,80,80,.2);color:#ff6464;border:1px solid rgba(255,80,80,.4);width:auto;padding:6px 12px;font-size:12px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
+.item:last-child{border-bottom:none}
+.status{font-size:13px;margin-top:10px;min-height:18px}
+.ok{color:#4ade80}.err{color:#ff6464}
+h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
+</style>
+</head>
+<body>
+<h1>⚙️ Modul Admin</h1>
+<p class="sub">Обновление прокси и подписок без GitHub</p>
+
+<div class="card">
+<label>GitHub Token (вводишь один раз, сохранится)</label>
+<input type="password" id="token" placeholder="ghp_xxxxx">
+</div>
+
+<div class="card">
+<h2>➕ Добавить Telegram Proxy</h2>
+<label>Название (например: Proxy #1)</label>
+<input id="pName" placeholder="Proxy #1">
+<label>Ссылка (tg://... или https://...)</label>
+<input id="pLink" placeholder="tg://proxy?server=...">
+<label>Тип</label>
+<select id="pType"><option value="MTProto">MTProto</option><option value="WEB">WEB</option></select>
+<button class="add" onclick="addProxy()">Добавить прокси</button>
+</div>
+
+<div class="card">
+<h2>➕ Добавить Subscription</h2>
+<label>Название (например: Подписка #1)</label>
+<input id="sName" placeholder="Подписка #1">
+<label>Ссылка на подписку</label>
+<input id="sLink" placeholder="https://...">
+<button class="add" onclick="addSub()">Добавить подписку</button>
+</div>
+
+<div class="card">
+<h2>📋 Текущий список</h2>
+<div id="list">Загрузка...</div>
+<button class="add" onclick="load()">🔄 Обновить список</button>
+</div>
+
+<div class="status" id="status"></div>
+
+<script>
+var OWNER='Modul-hub', REPO='Modul-App', FILE='data.json';
+var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+FILE;
+var data={telegram_proxy:[],subscriptions:[]};
+var sha='';
+var token=document.getElementById('token');
+token.value=localStorage.getItem('gh_token')||'';
+token.addEventListener('input',function(){localStorage.setItem('gh_token',this.value);});
+
+function msg(t,ok){var s=document.getElementById('status');s.innerText=t;s.className='status '+(ok?'ok':'err');}
+
+function load(){
+  fetch(API,{headers:{'Authorization':'Bearer '+token.value,'Accept':'application/vnd.github+json'}})
+  .then(function(r){return r.json();})
+  .then(function(j){
+    if(j.content){sha=j.sha;data=JSON.parse(decodeURIComponent(escape(atob(j.content))));render();msg('Загружено ✅',1);}
+    else msg('Ошибка загрузки: '+(j.message||'нет доступа'),0);
+  })
+  .catch(function(e){msg('Ошибка сети: '+e,0);});
+}
+
+function render(){
+  var h='';
+  (data.telegram_proxy||[]).forEach(function(p,i){
+    h+='<div class="item"><span>🔌 '+p.name+' ('+p.type+')</span><button class="del" onclick="delP('+i+')">удалить</button></div>';
+  });
+  (data.subscriptions||[]).forEach(function(s,i){
+    h+='<div class="item"><span>📄 '+s.name+'</span><button class="del" onclick="delS('+i+')">удалить</button></div>';
+  });
+  document.getElementById('list').innerHTML=h||'<div style="color:rgba(255,255,255,.4)">Пусто</div>';
+}
+
+function save(){
+  var json=JSON.stringify(data,null,2);
+  var body={message:'Update via admin',content:btoa(unescape(encodeURIComponent(json))),sha:sha};
+  fetch(API,{method:'PUT',headers:{'Authorization':'Bearer '+token.value,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)})
+  .then(function(r){return r.json();})
+  .then(function(j){
+    if(j.content){sha=j.content.sha;msg('Сохранено в GitHub ✅',1);}
+    else msg('Ошибка: '+(j.message||''),0);
+  })
+  .catch(function(e){msg('Ошибка сети: '+e,0);});
+}
+
+function addProxy(){
+  var n=document.getElementById('pName').value, l=document.getElementById('pLink').value, t=document.getElementById('pType').value;
+  if(!n||!l){msg('Заполни название и ссылку',0);return;}
+  var id=(data.telegram_proxy||[]).length+1;
+  data.telegram_proxy=data.telegram_proxy||[];
+  data.telegram_proxy.push({id:id,name:n,type:t,link:l});
+  document.getElementById('pName').value='';document.getElementById('pLink').value='';
+  render();save();
+}
+
+function addSub(){
+  var n=document.getElementById('sName').value, l=document.getElementById('sLink').value;
+  if(!n||!l){msg('Заполни название и ссылку',0);return;}
+  var id=(data.subscriptions||[]).length+1;
+  data.subscriptions=data.subscriptions||[];
+  data.subscriptions.push({id:id,name:n,app:'Универсальная',link:l});
+  document.getElementById('sName').value='';document.getElementById('sLink').value='';
+  render();save();
+}
+
+function delP(i){data.telegram_proxy.splice(i,1);render();save();}
+function delS(i){data.subscriptions.splice(i,1);render();save();}
+
+load();
+</script>
+</body>
+</html>
