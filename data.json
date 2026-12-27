@@ -12,7 +12,7 @@
     { "id": 10, "name": "WEB Proxy #3", "type": "WEB", "link": "https://webproxy3.example.com" }
   ],
   "subscriptions": [
-    { "id": 1, "name": "Happ Config #1", "app": "Happ", "link": "https://example.com/happ-sub-1" },
+    { "id": 1, "name": "Happ Config #1", "app": "Happ", "link": "https://gist.githubusercontent.com/SlavaKat/a82a9698ff9f2f6dc4798a13e8b69a10/raw/" },
     { "id": 2, "name": "V2RayTun Config #1", "app": "V2RayTun", "link": "https://example.com/v2ray-sub-1" },
     { "id": 3, "name": "Happ Config #2", "app": "Happ", "link": "https://example.com/happ-sub-2" },
     { "id": 4, "name": "V2RayTun Config #2", "app": "V2RayTun", "link": "https://example.com/v2ray-sub-2" },
