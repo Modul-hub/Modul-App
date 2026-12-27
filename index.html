@@ -19,7 +19,6 @@
             position: relative;
         }
 
-        /* Серый перелив снизу */
         .bottom-glow {
             position: fixed; bottom: 0; left: 0;
             width: 100%; height: 50%;
@@ -72,7 +71,6 @@
         .btn:active { transform: scale(0.95); }
         .btn svg { width: 26px; height: 26px; fill: none; stroke: rgba(255,255,255,0.85); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
-        /* Ссылка на Telegram-канал */
         .footer {
             position: fixed; bottom: 28px; left: 0; width: 100%;
             display: flex; justify-content: center; z-index: 2;
@@ -97,6 +95,35 @@
             display: flex; align-items: center; justify-content: center; z-index: 10; backdrop-filter: blur(10px);
         }
         .back-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
+
+        .refresh-btn {
+            display: block; margin: 0 auto 8px;
+            background: rgba(100,180,255,0.15); color: #64b4ff;
+            border: 1px solid rgba(100,180,255,0.4);
+            border-radius: 20px; padding: 10px 22px;
+            font-size: 14px; font-weight: bold; cursor: pointer;
+            transition: all 0.3s;
+        }
+        .refresh-btn:hover { background: rgba(100,180,255,0.25); transform: scale(1.03); }
+        .refresh-btn:active { transform: scale(0.97); }
+        .refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .refresh-btn .spinner {
+            display: inline-block; width: 14px; height: 14px;
+            border: 2px solid rgba(100,180,255,0.3);
+            border-top-color: #64b4ff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle; margin-right: 6px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .last-update {
+            text-align: center;
+            font-size: 12px;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 20px;
+        }
+
         .item-list { max-width: 500px; margin: 0 auto; }
         .item-card {
             background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
@@ -113,12 +140,13 @@
         .tag-copy { background: rgba(74,222,128,0.25); color: #4ade80; white-space: nowrap; }
         .loading { text-align: center; padding: 40px; color: rgba(255,255,255,0.5); }
         h2 { text-align: center; margin-bottom: 20px; }
-        .hint { text-align: center; color: rgba(255,255,255,0.5); margin-bottom: 30px; font-size: 13px; }
+        .hint { text-align: center; color: rgba(255,255,255,0.5); margin-bottom: 16px; font-size: 13px; }
         .toast {
             position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
             background: rgba(100,255,150,0.95); color: #000;
             padding: 12px 24px; border-radius: 24px; font-size: 14px; font-weight: bold;
             opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100;
+            white-space: nowrap;
         }
         .toast.show { opacity: 1; }
 
@@ -154,6 +182,8 @@
     <div id="proxyScreen" class="screen">
         <div class="back-btn" onclick="goBack()">←</div>
         <h2>Telegram Proxy</h2>
+        <button class="refresh-btn" id="refreshProxyBtn" onclick="refreshProxy()">🔄 Обновить список</button>
+        <div class="last-update" id="lastUpdateProxy">Загрузка...</div>
         <div class="item-list" id="proxyList">
             <div class="loading">Загрузка...</div>
         </div>
@@ -162,7 +192,9 @@
     <div id="subscriptionScreen" class="screen">
         <div class="back-btn" onclick="goBack()">←</div>
         <h2>Subscription</h2>
-        <p class="hint">Ссылка скопируется в буфер обмена</p>
+        <p class="hint">Нажми на карточку — ссылка скопируется в буфер обмена</p>
+        <button class="refresh-btn" id="refreshSubBtn" onclick="refreshSub()">🔄 Обновить список</button>
+        <div class="last-update" id="lastUpdateSub">Загрузка...</div>
         <div class="item-list" id="subscriptionList">
             <div class="loading">Загрузка...</div>
         </div>
@@ -180,23 +212,21 @@
     <script>
         var DATA_URL = 'https://raw.githubusercontent.com/Modul-hub/Modul-App/main/data.json';
         var appData = null;
+        var lastUpdateTime = null;
+        var isLoading = false;
 
         function showProxy() {
             document.getElementById('mainScreen').style.display = 'none';
             document.getElementById('footer').style.display = 'none';
             document.getElementById('proxyScreen').classList.add('active');
-            if (!appData) {
-                fetch(DATA_URL).then(function(r){return r.json();}).then(function(d){appData=d;renderProxies();});
-            } else { renderProxies(); }
+            autoRefresh('proxy');
         }
 
         function showSubscription() {
             document.getElementById('mainScreen').style.display = 'none';
             document.getElementById('footer').style.display = 'none';
             document.getElementById('subscriptionScreen').classList.add('active');
-            if (!appData) {
-                fetch(DATA_URL).then(function(r){return r.json();}).then(function(d){appData=d;renderSubs();});
-            } else { renderSubs(); }
+            autoRefresh('sub');
         }
 
         function goBack() {
@@ -204,6 +234,84 @@
             document.getElementById('subscriptionScreen').classList.remove('active');
             document.getElementById('mainScreen').style.display = 'block';
             document.getElementById('footer').style.display = 'flex';
+        }
+
+        function autoRefresh(type) {
+            if (isLoading) return;
+            isLoading = true;
+
+            var url = DATA_URL + '?t=' + Date.now();
+            fetch(url)
+                .then(function(r){ return r.json(); })
+                .then(function(d){
+                    appData = d;
+                    lastUpdateTime = new Date();
+                    if (type === 'proxy') renderProxies();
+                    else renderSubs();
+                    updateLastUpdateText(type);
+                    isLoading = false;
+                })
+                .catch(function(e){
+                    console.error('Ошибка загрузки:', e);
+                    if (appData) {
+                        if (type === 'proxy') renderProxies();
+                        else renderSubs();
+                        updateLastUpdateText(type, true);
+                    } else {
+                        if (type === 'proxy') {
+                            document.getElementById('proxyList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
+                        } else {
+                            document.getElementById('subscriptionList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
+                        }
+                    }
+                    isLoading = false;
+                });
+        }
+
+        function refreshProxy() {
+            var btn = document.getElementById('refreshProxyBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Обновление...';
+            autoRefresh('proxy');
+            setTimeout(function(){
+                btn.disabled = false;
+                btn.innerHTML = '🔄 Обновить список';
+                toast('✅ Список обновлён');
+            }, 1500);
+        }
+
+        function refreshSub() {
+            var btn = document.getElementById('refreshSubBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Обновление...';
+            autoRefresh('sub');
+            setTimeout(function(){
+                btn.disabled = false;
+                btn.innerHTML = '🔄 Обновить список';
+                toast('✅ Список обновлён');
+            }, 1500);
+        }
+
+        function updateLastUpdateText(type, isError) {
+            var el = document.getElementById(type === 'proxy' ? 'lastUpdateProxy' : 'lastUpdateSub');
+            if (isError) {
+                el.innerText = '⚠️ Не удалось обновить, показаны старые данные';
+                el.style.color = 'rgba(255,200,100,0.7)';
+                return;
+            }
+            if (!lastUpdateTime) {
+                el.innerText = '';
+                return;
+            }
+            var now = new Date();
+            var diff = Math.floor((now - lastUpdateTime) / 1000);
+            var text = '';
+            if (diff < 5) text = 'Обновлено: только что';
+            else if (diff < 60) text = 'Обновлено: ' + diff + ' сек назад';
+            else if (diff < 3600) text = 'Обновлено: ' + Math.floor(diff/60) + ' мин назад';
+            else text = 'Обновлено: ' + Math.floor(diff/3600) + ' ч назад';
+            el.innerText = text;
+            el.style.color = 'rgba(255,255,255,0.4)';
         }
 
         function renderProxies() {
@@ -235,11 +343,32 @@
 
         function openLink(element, link) {
             var tgLink = link;
-            if (link.indexOf('https://t.me/proxy') === 0) { tgLink = link.replace('https://t.me/proxy', 'tg://proxy'); }
-            else if (link.indexOf('http://t.me/proxy') === 0) { tgLink = link.replace('http://t.me/proxy', 'tg://proxy'); }
-            else if (link.indexOf('https://t.me/socks') === 0) { tgLink = link.replace('https://t.me/socks', 'tg://socks'); }
-            if (tgLink.indexOf('tg://') === 0) { window.location.href = tgLink; }
-            else { window.open(link, '_blank'); }
+            
+            // MTProto прокси (формат proxy)
+            if (link.indexOf('https://t.me/proxy') === 0) {
+                tgLink = link.replace('https://t.me/proxy', 'tg://proxy');
+            } else if (link.indexOf('http://t.me/proxy') === 0) {
+                tgLink = link.replace('http://t.me/proxy', 'tg://proxy');
+            }
+            // WEB прокси (формат webproxy)
+            else if (link.indexOf('https://t.me/webproxy') === 0) {
+                tgLink = link.replace('https://t.me/webproxy', 'tg://proxy');
+            } else if (link.indexOf('http://t.me/webproxy') === 0) {
+                tgLink = link.replace('http://t.me/webproxy', 'tg://proxy');
+            }
+            // SOCKS5 прокси
+            else if (link.indexOf('https://t.me/socks') === 0) {
+                tgLink = link.replace('https://t.me/socks', 'tg://socks');
+            } else if (link.indexOf('http://t.me/socks') === 0) {
+                tgLink = link.replace('http://t.me/socks', 'tg://socks');
+            }
+            
+            // Открываем в Telegram
+            if (tgLink.indexOf('tg://') === 0) {
+                window.location.href = tgLink;
+            } else {
+                window.open(link, '_blank');
+            }
         }
 
         function copyLink(element, link) {
@@ -251,6 +380,7 @@
                 element.querySelector('.item-name').innerText = '✅ Скопировано!';
                 tag.innerText = '✔ Готово';
                 var toast = document.getElementById('toast');
+                toast.innerText = '✅ Ссылка скопирована!';
                 toast.classList.add('show');
                 setTimeout(function() {
                     element.classList.remove('copied');
@@ -267,6 +397,13 @@
                 document.body.removeChild(textArea);
                 alert('✅ Ссылка скопирована!\n\n' + link);
             });
+        }
+
+        function toast(text) {
+            var t = document.getElementById('toast');
+            t.innerText = text;
+            t.classList.add('show');
+            setTimeout(function(){ t.classList.remove('show'); }, 2500);
         }
     </script>
 </body>
