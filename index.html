@@ -210,7 +210,8 @@
     <div class="toast" id="toast">✅ Ссылка скопирована!</div>
 
     <script>
-        var DATA_URL = 'https://raw.githubusercontent.com/Modul-hub/Modul-App/main/data.json';
+        var API_URL = 'https://api.github.com/repos/Modul-hub/Modul-App/contents/data.json?ref=main';
+        var RAW_URL = 'https://raw.githubusercontent.com/Modul-hub/Modul-App/main/data.json';
         var appData = null;
         var lastUpdateTime = null;
         var isLoading = false;
@@ -236,35 +237,62 @@
             document.getElementById('footer').style.display = 'flex';
         }
 
+        function decodeBase64(str) {
+            var binary = atob(str.replace(/\n/g, ''));
+            var bytes = new Uint8Array(binary.length);
+            for (var i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return new TextDecoder('utf-8').decode(bytes);
+        }
+
+        function finish(type) {
+            lastUpdateTime = new Date();
+            if (type === 'proxy') renderProxies();
+            else renderSubs();
+            updateLastUpdateText(type);
+            isLoading = false;
+        }
+
+        function handleError(type) {
+            if (appData) {
+                if (type === 'proxy') renderProxies();
+                else renderSubs();
+                updateLastUpdateText(type, true);
+            } else {
+                if (type === 'proxy') {
+                    document.getElementById('proxyList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
+                } else {
+                    document.getElementById('subscriptionList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
+                }
+            }
+            isLoading = false;
+        }
+
         function autoRefresh(type) {
             if (isLoading) return;
             isLoading = true;
 
-            var url = DATA_URL + '?t=' + Date.now();
-            fetch(url)
+            fetch(API_URL + '&_=' + Date.now())
                 .then(function(r){ return r.json(); })
                 .then(function(d){
-                    appData = d;
-                    lastUpdateTime = new Date();
-                    if (type === 'proxy') renderProxies();
-                    else renderSubs();
-                    updateLastUpdateText(type);
-                    isLoading = false;
-                })
-                .catch(function(e){
-                    console.error('Ошибка загрузки:', e);
-                    if (appData) {
-                        if (type === 'proxy') renderProxies();
-                        else renderSubs();
-                        updateLastUpdateText(type, true);
+                    if (d.content) {
+                        appData = JSON.parse(decodeBase64(d.content));
+                        finish(type);
                     } else {
-                        if (type === 'proxy') {
-                            document.getElementById('proxyList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
-                        } else {
-                            document.getElementById('subscriptionList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
-                        }
+                        throw new Error('no content');
                     }
-                    isLoading = false;
+                })
+                .catch(function(){
+                    fetch(RAW_URL + '?t=' + Date.now())
+                        .then(function(r){ return r.json(); })
+                        .then(function(d){
+                            appData = d;
+                            finish(type);
+                        })
+                        .catch(function(){
+                            handleError(type);
+                        });
                 });
         }
 
@@ -344,17 +372,17 @@
         function openLink(element, link) {
             var tgLink = link;
             
-            // MTProto прокси (формат proxy)
+            // MTProto прокси (формат proxy) → tg://proxy
             if (link.indexOf('https://t.me/proxy') === 0) {
                 tgLink = link.replace('https://t.me/proxy', 'tg://proxy');
             } else if (link.indexOf('http://t.me/proxy') === 0) {
                 tgLink = link.replace('http://t.me/proxy', 'tg://proxy');
             }
-            // WEB прокси (формат webproxy)
+            // WEB прокси → tg://webproxy (ОТДЕЛЬНАЯ схема!)
             else if (link.indexOf('https://t.me/webproxy') === 0) {
-                tgLink = link.replace('https://t.me/webproxy', 'tg://proxy');
+                tgLink = link.replace('https://t.me/webproxy', 'tg://webproxy');
             } else if (link.indexOf('http://t.me/webproxy') === 0) {
-                tgLink = link.replace('http://t.me/webproxy', 'tg://proxy');
+                tgLink = link.replace('http://t.me/webproxy', 'tg://webproxy');
             }
             // SOCKS5 прокси
             else if (link.indexOf('https://t.me/socks') === 0) {
@@ -363,7 +391,6 @@
                 tgLink = link.replace('http://t.me/socks', 'tg://socks');
             }
             
-            // Открываем в Telegram
             if (tgLink.indexOf('tg://') === 0) {
                 window.location.href = tgLink;
             } else {
