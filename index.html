@@ -210,7 +210,6 @@
             document.getElementById('mainScreen').style.display = 'none';
             document.getElementById('footer').style.display = 'none';
             document.getElementById('proxyScreen').classList.add('active');
-            // Загружаем данные только если ещё не загружены
             if (!appData) {
                 loadAndRender('proxy');
             } else {
@@ -222,7 +221,6 @@
             document.getElementById('mainScreen').style.display = 'none';
             document.getElementById('footer').style.display = 'none';
             document.getElementById('subscriptionScreen').classList.add('active');
-            // Загружаем данные только если ещё не загружены
             if (!appData) {
                 loadAndRender('sub');
             } else {
@@ -286,7 +284,7 @@
             var btn = document.getElementById('refreshProxyBtn');
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner"></span>Обновление...';
-            isLoading = false; // Сбрасываем флаг чтобы разрешить загрузку
+            isLoading = false;
             loadAndRender('proxy');
             setTimeout(function(){
                 btn.disabled = false;
@@ -338,13 +336,13 @@
         function openLink(element, link) {
             var tgLink = link;
             
-            // MTProto прокси (формат proxy)
+            // MTProto прокси
             if (link.indexOf('https://t.me/proxy') === 0) {
                 tgLink = link.replace('https://t.me/proxy', 'tg://proxy');
             } else if (link.indexOf('http://t.me/proxy') === 0) {
                 tgLink = link.replace('http://t.me/proxy', 'tg://proxy');
             }
-            // WEB прокси — открываем как есть, Android сам перехватит в Telegram
+            // WEB прокси — открываем сразу в Telegram
             else if (link.indexOf('https://t.me/webproxy') === 0 || link.indexOf('http://t.me/webproxy') === 0) {
                 window.location.href = link;
                 return;
