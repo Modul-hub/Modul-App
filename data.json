@@ -2,9 +2,9 @@
   "telegram_proxy": [
     {
       "id": 1,
-      "name": "MTProto LP",
+      "name": "MTProto #1",
       "type": "MTProto",
-      "link": "tg://proxy?server=deLiVery.tamarwood.com&port=8443&secret=ee0cadff10d214940c11d8c2047aa1ff45616c646572706174682e6272656e6b746563682e636f6d"
+      "link": "https://t.me/proxy?server=vseti.lol&port=443&secret=ee2a2fde6145109dee685fb20442f2012376736574692e6c6f6c"
     },
     {
       "id": 2,
