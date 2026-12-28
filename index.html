@@ -97,7 +97,7 @@
         .back-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
 
         .refresh-btn {
-            display: block; margin: 0 auto 20px;
+            display: block; margin: 0 auto 8px;
             background: rgba(100,180,255,0.15); color: #64b4ff;
             border: 1px solid rgba(100,180,255,0.4);
             border-radius: 20px; padding: 10px 22px;
@@ -116,6 +116,13 @@
             vertical-align: middle; margin-right: 6px;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
+
+        .last-update {
+            text-align: center;
+            font-size: 12px;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 20px;
+        }
 
         .item-list { max-width: 500px; margin: 0 auto; }
         .item-card {
@@ -176,6 +183,7 @@
         <div class="back-btn" onclick="goBack()">←</div>
         <h2>Telegram Proxy</h2>
         <button class="refresh-btn" id="refreshProxyBtn" onclick="refreshProxy()">🔄 Обновить список</button>
+        <div class="last-update" id="lastUpdateProxy">Загрузка...</div>
         <div class="item-list" id="proxyList">
             <div class="loading">Загрузка...</div>
         </div>
@@ -186,6 +194,7 @@
         <h2>Subscription</h2>
         <p class="hint">Нажми на карточку — ссылка скопируется в буфер обмена</p>
         <button class="refresh-btn" id="refreshSubBtn" onclick="refreshSub()">🔄 Обновить список</button>
+        <div class="last-update" id="lastUpdateSub">Загрузка...</div>
         <div class="item-list" id="subscriptionList">
             <div class="loading">Загрузка...</div>
         </div>
@@ -201,31 +210,23 @@
     <div class="toast" id="toast">✅ Ссылка скопирована!</div>
 
     <script>
-        var API_URL = 'https://api.github.com/repos/Modul-hub/Modul-App/contents/data.json?ref=main';
-        var RAW_URL = 'https://raw.githubusercontent.com/Modul-hub/Modul-App/main/data.json';
+        var DATA_URL = 'https://raw.githubusercontent.com/Modul-hub/Modul-App/main/data.json';
         var appData = null;
+        var lastUpdateTime = null;
         var isLoading = false;
 
         function showProxy() {
             document.getElementById('mainScreen').style.display = 'none';
             document.getElementById('footer').style.display = 'none';
             document.getElementById('proxyScreen').classList.add('active');
-            if (!appData) {
-                loadAndRender('proxy');
-            } else {
-                renderProxies();
-            }
+            autoRefresh('proxy');
         }
 
         function showSubscription() {
             document.getElementById('mainScreen').style.display = 'none';
             document.getElementById('footer').style.display = 'none';
             document.getElementById('subscriptionScreen').classList.add('active');
-            if (!appData) {
-                loadAndRender('sub');
-            } else {
-                renderSubs();
-            }
+            autoRefresh('sub');
         }
 
         function goBack() {
@@ -235,48 +236,35 @@
             document.getElementById('footer').style.display = 'flex';
         }
 
-        function decodeBase64(str) {
-            var binary = atob(str.replace(/\n/g, ''));
-            var bytes = new Uint8Array(binary.length);
-            for (var i = 0; i < binary.length; i++) {
-                bytes[i] = binary.charCodeAt(i);
-            }
-            return new TextDecoder('utf-8').decode(bytes);
-        }
-
-        function loadAndRender(type) {
+        function autoRefresh(type) {
             if (isLoading) return;
             isLoading = true;
 
-            fetch(API_URL + '&_=' + Date.now())
+            var url = DATA_URL + '?t=' + Date.now();
+            fetch(url)
                 .then(function(r){ return r.json(); })
                 .then(function(d){
-                    if (d.content) {
-                        appData = JSON.parse(decodeBase64(d.content));
-                        if (type === 'proxy') renderProxies();
-                        else renderSubs();
-                    } else {
-                        throw new Error('no content');
-                    }
+                    appData = d;
+                    lastUpdateTime = new Date();
+                    if (type === 'proxy') renderProxies();
+                    else renderSubs();
+                    updateLastUpdateText(type);
                     isLoading = false;
                 })
-                .catch(function(){
-                    fetch(RAW_URL + '?t=' + Date.now())
-                        .then(function(r){ return r.json(); })
-                        .then(function(d){
-                            appData = d;
-                            if (type === 'proxy') renderProxies();
-                            else renderSubs();
-                            isLoading = false;
-                        })
-                        .catch(function(){
-                            if (type === 'proxy') {
-                                document.getElementById('proxyList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
-                            } else {
-                                document.getElementById('subscriptionList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
-                            }
-                            isLoading = false;
-                        });
+                .catch(function(e){
+                    console.error('Ошибка загрузки:', e);
+                    if (appData) {
+                        if (type === 'proxy') renderProxies();
+                        else renderSubs();
+                        updateLastUpdateText(type, true);
+                    } else {
+                        if (type === 'proxy') {
+                            document.getElementById('proxyList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
+                        } else {
+                            document.getElementById('subscriptionList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
+                        }
+                    }
+                    isLoading = false;
                 });
         }
 
@@ -284,8 +272,7 @@
             var btn = document.getElementById('refreshProxyBtn');
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner"></span>Обновление...';
-            isLoading = false;
-            loadAndRender('proxy');
+            autoRefresh('proxy');
             setTimeout(function(){
                 btn.disabled = false;
                 btn.innerHTML = '🔄 Обновить список';
@@ -297,13 +284,34 @@
             var btn = document.getElementById('refreshSubBtn');
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner"></span>Обновление...';
-            isLoading = false;
-            loadAndRender('sub');
+            autoRefresh('sub');
             setTimeout(function(){
                 btn.disabled = false;
                 btn.innerHTML = '🔄 Обновить список';
                 toast('✅ Список обновлён');
             }, 1500);
+        }
+
+        function updateLastUpdateText(type, isError) {
+            var el = document.getElementById(type === 'proxy' ? 'lastUpdateProxy' : 'lastUpdateSub');
+            if (isError) {
+                el.innerText = '⚠️ Не удалось обновить, показаны старые данные';
+                el.style.color = 'rgba(255,200,100,0.7)';
+                return;
+            }
+            if (!lastUpdateTime) {
+                el.innerText = '';
+                return;
+            }
+            var now = new Date();
+            var diff = Math.floor((now - lastUpdateTime) / 1000);
+            var text = '';
+            if (diff < 5) text = 'Обновлено: только что';
+            else if (diff < 60) text = 'Обновлено: ' + diff + ' сек назад';
+            else if (diff < 3600) text = 'Обновлено: ' + Math.floor(diff/60) + ' мин назад';
+            else text = 'Обновлено: ' + Math.floor(diff/3600) + ' ч назад';
+            el.innerText = text;
+            el.style.color = 'rgba(255,255,255,0.4)';
         }
 
         function renderProxies() {
@@ -336,16 +344,17 @@
         function openLink(element, link) {
             var tgLink = link;
             
-            // MTProto прокси
+            // MTProto прокси (формат proxy)
             if (link.indexOf('https://t.me/proxy') === 0) {
                 tgLink = link.replace('https://t.me/proxy', 'tg://proxy');
             } else if (link.indexOf('http://t.me/proxy') === 0) {
                 tgLink = link.replace('http://t.me/proxy', 'tg://proxy');
             }
-            // WEB прокси — открываем сразу в Telegram
-            else if (link.indexOf('https://t.me/webproxy') === 0 || link.indexOf('http://t.me/webproxy') === 0) {
-                window.location.href = link;
-                return;
+            // WEB прокси (формат webproxy)
+            else if (link.indexOf('https://t.me/webproxy') === 0) {
+                tgLink = link.replace('https://t.me/webproxy', 'tg://proxy');
+            } else if (link.indexOf('http://t.me/webproxy') === 0) {
+                tgLink = link.replace('http://t.me/webproxy', 'tg://proxy');
             }
             // SOCKS5 прокси
             else if (link.indexOf('https://t.me/socks') === 0) {
@@ -354,6 +363,7 @@
                 tgLink = link.replace('http://t.me/socks', 'tg://socks');
             }
             
+            // Открываем в Telegram
             if (tgLink.indexOf('tg://') === 0) {
                 window.location.href = tgLink;
             } else {
