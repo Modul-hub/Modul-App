@@ -140,3 +140,8 @@ document.addEventListener('click',function(e){
   var l=e.target.closest('[data-link]');
   if(l){openLink(l.getAttribute('data-link'));return}
 });
+
+setTimeout(function(){
+  var sp=document.getElementById('splashScreen');
+  if(sp){sp.classList.add('hide');setTimeout(function(){sp.style.display='none'},600)}
+},2200);
