@@ -55,11 +55,11 @@
             font-size: 18px; font-weight: bold;
             color: rgba(255,255,255,0.85); z-index: 10;
         }
-        .app-subtitle { text-align: center; margin-bottom: 60px; padding: 0 20px; position: relative; z-index: 2; }
+        .app-subtitle { text-align: center; margin-bottom: 40px; padding: 0 20px; position: relative; z-index: 2; }
         .app-subtitle .line { display: block; font-size: 22px; font-weight: bold; color: rgba(255,255,255,0.8); margin: 10px 0; }
         .app-subtitle .accent { color: white; }
 
-        .buttons-container { display: flex; flex-direction: column; gap: 30px; align-items: center; position: relative; z-index: 2; }
+        .buttons-container { display: flex; flex-direction: column; gap: 20px; align-items: center; position: relative; z-index: 2; }
         .btn {
             width: 280px; height: 80px; border-radius: 40px;
             background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3);
@@ -70,20 +70,6 @@
         .btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
         .btn:active { transform: scale(0.95); }
         .btn svg { width: 26px; height: 26px; fill: none; stroke: rgba(255,255,255,0.85); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
-
-        .footer {
-            position: fixed; bottom: 28px; left: 0; width: 100%;
-            display: flex; justify-content: center; z-index: 2;
-        }
-        .tg-link {
-            color: rgba(255,255,255,0.7); font-size: 14px; font-weight: bold; text-decoration: none;
-            border: 1px solid rgba(255,255,255,0.2); border-radius: 24px;
-            padding: 12px 24px; transition: all 0.3s;
-            background: rgba(255,255,255,0.05); backdrop-filter: blur(10px);
-            display: flex; align-items: center; gap: 8px;
-        }
-        .tg-link:hover { color: white; border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.12); transform: scale(1.03); }
-        .tg-link svg { width: 20px; height: 20px; fill: rgba(255,255,255,0.85); flex-shrink: 0; }
 
         .screen { display: none; width: 100%; min-height: 100vh; padding: 80px 20px 20px; position: relative; z-index: 2; }
         .screen.active { display: block; }
@@ -124,6 +110,35 @@
             margin-bottom: 20px;
         }
 
+        /* Стили для кнопок фильтра */
+        .filter-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.7);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .filter-btn:hover {
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+        .filter-btn.active {
+            background: rgba(100,180,255,0.2);
+            border-color: rgba(100,180,255,0.5);
+            color: #64b4ff;
+        }
+
         .item-list { max-width: 500px; margin: 0 auto; }
         .item-card {
             background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
@@ -133,11 +148,33 @@
         }
         .item-card:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); transform: translateY(-2px); }
         .item-card.copied { background: rgba(100,255,150,0.2); border-color: rgba(100,255,150,0.5); }
-        .item-name { font-size: 16px; font-weight: bold; }
+        .item-name { font-size: 16px; font-weight: bold; flex: 1; }
+        .item-right { display: flex; align-items: center; gap: 8px; }
         .tag { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: bold; }
         .tag-mtproto { background: rgba(100,180,255,0.25); color: #64b4ff; }
         .tag-web { background: rgba(100,255,180,0.25); color: #64ffb4; }
         .tag-copy { background: rgba(74,222,128,0.25); color: #4ade80; white-space: nowrap; }
+        
+        /* Кнопка пинга */
+        .ping-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.8);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .ping-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.05);
+        }
+        .ping-btn:active { transform: scale(0.95); }
+        .ping-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
         .loading { text-align: center; padding: 40px; color: rgba(255,255,255,0.5); }
         h2 { text-align: center; margin-bottom: 20px; }
         .hint { text-align: center; color: rgba(255,255,255,0.5); margin-bottom: 16px; font-size: 13px; }
@@ -149,6 +186,106 @@
             white-space: nowrap;
         }
         .toast.show { opacity: 1; }
+
+        /* Стили для экрана "О приложении" */
+        .about-content {
+            max-width: 500px;
+            margin: 0 auto;
+            text-align: center;
+            padding: 20px;
+        }
+        .about-logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(100,180,255,0.3), rgba(100,255,180,0.3));
+            border: 2px solid rgba(100,180,255,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 48px;
+        }
+        .about-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .about-version {
+            font-size: 14px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 30px;
+        }
+        .about-links {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .about-link {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: white;
+        }
+        .about-link:hover {
+            background: rgba(255,255,255,0.12);
+            border-color: rgba(255,255,255,0.25);
+            transform: translateY(-2px);
+        }
+        .about-link svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: rgba(255,255,255,0.85);
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+        .about-link-text {
+            flex: 1;
+            text-align: left;
+        }
+        .about-link-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .about-link-desc {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        /* Стили для экрана политики конфиденциальности */
+        .privacy-content {
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 20px 20px 60px;
+            line-height: 1.7;
+            font-size: 14px;
+            color: rgba(255,255,255,0.85);
+        }
+        .privacy-content h3 {
+            color: white;
+            margin: 24px 0 12px;
+            font-size: 16px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .privacy-content p { margin-bottom: 12px; }
+        .privacy-content ul { margin-left: 20px; margin-bottom: 12px; }
+        .privacy-content li { margin-bottom: 6px; }
+        .privacy-content strong { color: white; }
+        .privacy-content a { color: #64b4ff; text-decoration: none; }
+        .privacy-content a:hover { text-decoration: underline; }
 
         @media (max-width: 400px) {
             .btn { width: 240px; height: 72px; font-size: 16px; }
@@ -176,6 +313,10 @@
                 <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10"/><path d="M7 12h6"/><path d="M7 16h4"/></svg>
                 Subscription
             </div>
+            <div class="btn" onclick="showAbout()">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                О приложении
+            </div>
         </div>
     </div>
 
@@ -184,6 +325,14 @@
         <h2>Telegram Proxy</h2>
         <button class="refresh-btn" id="refreshProxyBtn" onclick="refreshProxy()">🔄 Обновить список</button>
         <div class="last-update" id="lastUpdateProxy">Загрузка...</div>
+        
+        <!-- Кнопки фильтра -->
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterProxies('all', this)">Все</button>
+            <button class="filter-btn" onclick="filterProxies('MTProto', this)">MTProto</button>
+            <button class="filter-btn" onclick="filterProxies('WEB', this)">WEB</button>
+        </div>
+        
         <div class="item-list" id="proxyList">
             <div class="loading">Загрузка...</div>
         </div>
@@ -200,11 +349,64 @@
         </div>
     </div>
 
-    <div class="footer" id="footer">
-        <a class="tg-link" href="tg://resolve?domain=ModulAP">
-            <svg viewBox="0 0 24 24"><path d="M21.5 4.5L2.5 12.5l6 2 2 6 11-16z"/></svg>
-            Наш Telegram-канал
-        </a>
+    <div id="aboutScreen" class="screen">
+        <div class="back-btn" onclick="goBack()">←</div>
+        <h2>О приложении</h2>
+        <div class="about-content">
+            <div class="about-logo">📡</div>
+            <div class="about-title">Modul App</div>
+            <div class="about-version">Версия 1.1</div>
+            
+            <div class="about-links">
+                <a class="about-link" href="tg://resolve?domain=ModulAP">
+                    <svg viewBox="0 0 24 24"><path d="M21.5 4.5L2.5 12.5l6 2 2 6 11-16z"/></svg>
+                    <div class="about-link-text">
+                        <div class="about-link-title">Telegram канал</div>
+                        <div class="about-link-desc">@ModulAP — новости и обновления</div>
+                    </div>
+                </a>
+                
+                <div class="about-link" onclick="showPrivacy()">
+                    <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <div class="about-link-text">
+                        <div class="about-link-title">Политика конфиденциальности</div>
+                        <div class="about-link-desc">Как мы работаем с данными</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="privacyScreen" class="screen">
+        <div class="back-btn" onclick="goBack()">←</div>
+        <h2>Политика конфиденциальности</h2>
+        <div class="privacy-content">
+            <p><strong>Дата вступления в силу:</strong> 28 декабря 2026 г.</p>
+
+            <h3>1. Общие положения</h3>
+            <p>1.1. Настоящая Политика конфиденциальности описывает, как разработчики приложения <strong>Modul App</strong> собирают, используют, хранят и защищают информацию.</p>
+            <p>1.2. Используя Приложение, вы подтверждаете согласие с условиями Политики.</p>
+
+            <h3>2. Какие данные собираются</h3>
+            <p>Приложение <strong>НЕ собирает персональные данные</strong> Пользователей. Мы не запрашиваем имя, email, телефон, геолокацию, контакты или любые другие личные данные.</p>
+
+            <h3>3. Техническая информация</h3>
+            <p>Для обеспечения работоспособности могут обрабатываться: IP-адрес (обрабатывается серверами GitHub и Telegram), тип устройства и версия приложения. Разработчики не имеют доступа к этим данным.</p>
+
+            <h3>4. Хранение данных</h3>
+            <p>Приложение использует локальное хранилище устройства только для кэширования списка прокси. Данные не передаются разработчикам.</p>
+
+            <h3>5. Передача данных третьим лицам</h3>
+            <p>Мы не передаём, не продаём и не обмениваемся информацией с третьими лицами.</p>
+
+            <h3>6. Контакты</h3>
+            <p>По всем вопросам: <a href="tg://resolve?domain=ModulAP">@ModulAP</a></p>
+
+            <p style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.2); font-size: 13px; color: rgba(255,255,255,0.6);">
+                <strong>Используя Приложение, вы соглашаетесь с данной политикой.</strong><br>
+                © 2026 Modul App. Все права защищены.
+            </p>
+        </div>
     </div>
 
     <div class="toast" id="toast">✅ Ссылка скопирована!</div>
@@ -215,26 +417,36 @@
         var appData = null;
         var lastUpdateTime = null;
         var isLoading = false;
+        var currentFilter = 'all';
 
         function showProxy() {
             document.getElementById('mainScreen').style.display = 'none';
-            document.getElementById('footer').style.display = 'none';
             document.getElementById('proxyScreen').classList.add('active');
             autoRefresh('proxy');
         }
 
         function showSubscription() {
             document.getElementById('mainScreen').style.display = 'none';
-            document.getElementById('footer').style.display = 'none';
             document.getElementById('subscriptionScreen').classList.add('active');
             autoRefresh('sub');
+        }
+
+        function showAbout() {
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('aboutScreen').classList.add('active');
+        }
+
+        function showPrivacy() {
+            document.getElementById('aboutScreen').classList.remove('active');
+            document.getElementById('privacyScreen').classList.add('active');
         }
 
         function goBack() {
             document.getElementById('proxyScreen').classList.remove('active');
             document.getElementById('subscriptionScreen').classList.remove('active');
+            document.getElementById('aboutScreen').classList.remove('active');
+            document.getElementById('privacyScreen').classList.remove('active');
             document.getElementById('mainScreen').style.display = 'block';
-            document.getElementById('footer').style.display = 'flex';
         }
 
         function decodeBase64(str) {
@@ -263,175 +475,4 @@
                 if (type === 'proxy') {
                     document.getElementById('proxyList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
                 } else {
-                    document.getElementById('subscriptionList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
-                }
-            }
-            isLoading = false;
-        }
-
-        function autoRefresh(type) {
-            if (isLoading) return;
-            isLoading = true;
-
-            fetch(API_URL + '&_=' + Date.now())
-                .then(function(r){ return r.json(); })
-                .then(function(d){
-                    if (d.content) {
-                        appData = JSON.parse(decodeBase64(d.content));
-                        finish(type);
-                    } else {
-                        throw new Error('no content');
-                    }
-                })
-                .catch(function(){
-                    fetch(RAW_URL + '?t=' + Date.now())
-                        .then(function(r){ return r.json(); })
-                        .then(function(d){
-                            appData = d;
-                            finish(type);
-                        })
-                        .catch(function(){
-                            handleError(type);
-                        });
-                });
-        }
-
-        function refreshProxy() {
-            var btn = document.getElementById('refreshProxyBtn');
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner"></span>Обновление...';
-            autoRefresh('proxy');
-            setTimeout(function(){
-                btn.disabled = false;
-                btn.innerHTML = '🔄 Обновить список';
-                toast('✅ Список обновлён');
-            }, 1500);
-        }
-
-        function refreshSub() {
-            var btn = document.getElementById('refreshSubBtn');
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner"></span>Обновление...';
-            autoRefresh('sub');
-            setTimeout(function(){
-                btn.disabled = false;
-                btn.innerHTML = '🔄 Обновить список';
-                toast('✅ Список обновлён');
-            }, 1500);
-        }
-
-        function updateLastUpdateText(type, isError) {
-            var el = document.getElementById(type === 'proxy' ? 'lastUpdateProxy' : 'lastUpdateSub');
-            if (isError) {
-                el.innerText = '⚠️ Не удалось обновить, показаны старые данные';
-                el.style.color = 'rgba(255,200,100,0.7)';
-                return;
-            }
-            if (!lastUpdateTime) {
-                el.innerText = '';
-                return;
-            }
-            var now = new Date();
-            var diff = Math.floor((now - lastUpdateTime) / 1000);
-            var text = '';
-            if (diff < 5) text = 'Обновлено: только что';
-            else if (diff < 60) text = 'Обновлено: ' + diff + ' сек назад';
-            else if (diff < 3600) text = 'Обновлено: ' + Math.floor(diff/60) + ' мин назад';
-            else text = 'Обновлено: ' + Math.floor(diff/3600) + ' ч назад';
-            el.innerText = text;
-            el.style.color = 'rgba(255,255,255,0.4)';
-        }
-
-        function renderProxies() {
-            var html = '';
-            var list = appData.telegram_proxy || [];
-            for (var i = 0; i < list.length; i++) {
-                var p = list[i];
-                var cls = p.type === 'MTProto' ? 'tag-mtproto' : 'tag-web';
-                html += '<div class="item-card" onclick="openLink(this, \'' + p.link + '\')">';
-                html += '<div class="item-name">' + p.name + '</div>';
-                html += '<span class="tag ' + cls + '">' + p.type + '</span>';
-                html += '</div>';
-            }
-            document.getElementById('proxyList').innerHTML = html || '<div class="loading">Пусто</div>';
-        }
-
-        function renderSubs() {
-            var html = '';
-            var list = appData.subscriptions || [];
-            for (var i = 0; i < list.length; i++) {
-                var s = list[i];
-                html += '<div class="item-card" onclick="copyLink(this, \'' + s.link + '\')">';
-                html += '<div class="item-name">' + s.name + '</div>';
-                html += '<span class="tag tag-copy">📋 Копировать</span>';
-                html += '</div>';
-            }
-            document.getElementById('subscriptionList').innerHTML = html || '<div class="loading">Пусто</div>';
-        }
-
-        function openLink(element, link) {
-            var tgLink = link;
-            
-            // MTProto прокси (формат proxy) → tg://proxy
-            if (link.indexOf('https://t.me/proxy') === 0) {
-                tgLink = link.replace('https://t.me/proxy', 'tg://proxy');
-            } else if (link.indexOf('http://t.me/proxy') === 0) {
-                tgLink = link.replace('http://t.me/proxy', 'tg://proxy');
-            }
-            // WEB прокси → tg://webproxy (ОТДЕЛЬНАЯ схема!)
-            else if (link.indexOf('https://t.me/webproxy') === 0) {
-                tgLink = link.replace('https://t.me/webproxy', 'tg://webproxy');
-            } else if (link.indexOf('http://t.me/webproxy') === 0) {
-                tgLink = link.replace('http://t.me/webproxy', 'tg://webproxy');
-            }
-            // SOCKS5 прокси
-            else if (link.indexOf('https://t.me/socks') === 0) {
-                tgLink = link.replace('https://t.me/socks', 'tg://socks');
-            } else if (link.indexOf('http://t.me/socks') === 0) {
-                tgLink = link.replace('http://t.me/socks', 'tg://socks');
-            }
-            
-            if (tgLink.indexOf('tg://') === 0) {
-                window.location.href = tgLink;
-            } else {
-                window.open(link, '_blank');
-            }
-        }
-
-        function copyLink(element, link) {
-            navigator.clipboard.writeText(link).then(function() {
-                element.classList.add('copied');
-                var originalName = element.querySelector('.item-name').innerText;
-                var tag = element.querySelector('.tag-copy');
-                var originalTag = tag.innerText;
-                element.querySelector('.item-name').innerText = '✅ Скопировано!';
-                tag.innerText = '✔ Готово';
-                var toast = document.getElementById('toast');
-                toast.innerText = '✅ Ссылка скопирована!';
-                toast.classList.add('show');
-                setTimeout(function() {
-                    element.classList.remove('copied');
-                    element.querySelector('.item-name').innerText = originalName;
-                    tag.innerText = originalTag;
-                    toast.classList.remove('show');
-                }, 2000);
-            }).catch(function() {
-                var textArea = document.createElement('textarea');
-                textArea.value = link;
-                document.body.appendChild(textArea);
-                textArea.select();
-                document.execCommand('copy');
-                document.body.removeChild(textArea);
-                alert('✅ Ссылка скопирована!\n\n' + link);
-            });
-        }
-
-        function toast(text) {
-            var t = document.getElementById('toast');
-            t.innerText = text;
-            t.classList.add('show');
-            setTimeout(function(){ t.classList.remove('show'); }, 2500);
-        }
-    </script>
-</body>
-</html>
+                    document.getElementById('subscriptionL
