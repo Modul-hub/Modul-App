@@ -82,6 +82,16 @@ h2{text-align:center;margin-bottom:20px}
 @keyframes splashFade{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
 @keyframes splashPulse{0%,100%{transform:scale(1);box-shadow:0 0 60px rgba(120,180,255,0.4)}50%{transform:scale(1.03);box-shadow:0 0 80px rgba(120,180,255,0.6)}}
 @keyframes loadBar{0%{left:-30%}100%{left:100%}}
+#announcementOverlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:9990;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
+#announcementOverlay.show{display:flex;animation:fadeIn 0.3s ease}
+#announcementBox{background:linear-gradient(135deg,#1a3a5c 0%,#0d1f3c 100%);border:1px solid rgba(100,180,255,0.3);border-radius:20px;padding:28px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.5);position:relative;animation:slideUp 0.4s ease}
+#announcementBox .ann-icon{font-size:48px;text-align:center;margin-bottom:12px}
+#announcementBox .ann-title{font-size:20px;font-weight:bold;color:#64b4ff;text-align:center;margin-bottom:12px}
+#announcementBox .ann-message{font-size:15px;color:rgba(255,255,255,0.9);line-height:1.6;text-align:center;margin-bottom:20px;white-space:pre-wrap}
+#announcementBox .ann-close{display:block;width:100%;background:rgba(100,180,255,0.2);color:#64b4ff;border:1px solid rgba(100,180,255,0.4);padding:12px;border-radius:12px;font-size:15px;font-weight:bold;cursor:pointer;transition:all 0.3s}
+#announcementBox .ann-close:hover{background:rgba(100,180,255,0.3)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:400px){.btn{width:240px;height:72px;font-size:16px}.app-subtitle .line{font-size:19px}}
 </style>
 </head>
@@ -91,6 +101,14 @@ h2{text-align:center;margin-bottom:20px}
 <img src="logo.png" alt="Modul App" onerror="this.style.display='none'">
 <div class="splash-title">Modul App</div>
 <div class="splash-loader"></div>
+</div>
+</div>
+<div id="announcementOverlay">
+<div id="announcementBox">
+<div class="ann-icon">📢</div>
+<div class="ann-title" id="annTitle"></div>
+<div class="ann-message" id="annMessage"></div>
+<button class="ann-close" id="annClose">Закрыть</button>
 </div>
 </div>
 <div class="bottom-glow"></div>
