@@ -11,9 +11,11 @@ h1{font-size:20px;margin-bottom:6px}
 .sub{color:rgba(255,255,255,.5);font-size:13px;margin-bottom:20px}
 .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px;margin-bottom:14px}
 .card.editing{border-color:#4ade80;background:rgba(74,222,128,.08)}
+.card.ann-active{border-color:#fbbf24;background:rgba(251,191,36,.08)}
 label{display:block;font-size:12px;color:rgba(255,255,255,.6);margin:10px 0 4px}
-input,select{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:12px;color:#fff;font-size:15px}
-input:focus,select:focus{outline:none;border-color:#4ade80}
+input,select,textarea{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:12px;color:#fff;font-size:15px;font-family:Arial}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#4ade80}
+textarea{min-height:80px;resize:vertical}
 button{width:100%;margin-top:12px;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:bold;cursor:pointer}
 .save{background:#4ade80;color:#000}
 .add{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)}
@@ -27,17 +29,43 @@ button{width:100%;margin-top:12px;padding:14px;border:none;border-radius:12px;fo
 .ok{color:#4ade80}.err{color:#ff6464}
 h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
 .edit-mode-title{color:#4ade80}
+.switch{display:flex;align-items:center;gap:10px;margin:10px 0}
+.switch input{width:auto;margin:0}
+.switch label{margin:0;font-size:14px;color:#fff;cursor:pointer}
+.ann-preview{background:linear-gradient(135deg,#1a3a5c,#0d1f3c);border:1px solid rgba(100,180,255,.3);border-radius:14px;padding:20px;margin-top:12px;text-align:center}
+.ann-preview .icon{font-size:36px;margin-bottom:8px}
+.ann-preview .title{font-size:16px;font-weight:bold;color:#64b4ff;margin-bottom:8px}
+.ann-preview .msg{font-size:14px;color:rgba(255,255,255,.9);white-space:pre-wrap}
 </style>
 </head>
 <body>
 <h1>⚙️ Modul Admin</h1>
-<p class="sub">Обновление прокси и подписок без GitHub</p>
+<p class="sub">Обновление прокси, подписок и объявлений</p>
 
 <div class="card">
 <label>GitHub Token (вводишь один раз, сохранится)</label>
 <input type="password" id="token" placeholder="ghp_xxxxx">
 </div>
 
+<!-- 📢 ОБЪЯВЛЕНИЯ -->
+<div class="card" id="annCard">
+<h2>📢 Объявление для пользователей</h2>
+<div class="switch">
+<input type="checkbox" id="annShow">
+<label for="annShow">Показывать объявление при входе в приложение</label>
+</div>
+<label>Заголовок</label>
+<input type="text" id="annTitle" placeholder="🆕 Новое обновление!">
+<label>Сообщение</label>
+<textarea id="annMessage" placeholder="Добавлено 5 новых MTProto прокси и 3 подписки..."></textarea>
+<label>Уникальный ID (любое слово/число — меняй при каждом новом объявлении)</label>
+<input type="text" id="annId" placeholder="2026-12-29-v1">
+<button class="save" onclick="saveAnnouncement()">💾 Сохранить объявление</button>
+<button class="add" onclick="previewAnn()" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3)">👁️ Предпросмотр</button>
+<div id="annPreview" style="display:none"></div>
+</div>
+
+<!-- ➕ ПРОКСИ -->
 <div class="card" id="proxyCard">
 <h2 id="proxyTitle">➕ Добавить Telegram Proxy</h2>
 <label>Название</label>
@@ -50,6 +78,7 @@ h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
 <button class="cancel" id="pCancel" onclick="cancelEdit('proxy')" style="display:none">Отмена редактирования</button>
 </div>
 
+<!-- ➕ ПОДПИСКИ -->
 <div class="card" id="subCard">
 <h2 id="subTitle">➕ Добавить Subscription</h2>
 <label>Название</label>
@@ -60,6 +89,7 @@ h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
 <button class="cancel" id="sCancel" onclick="cancelEdit('sub')" style="display:none">Отмена редактирования</button>
 </div>
 
+<!-- 📋 СПИСКИ -->
 <div class="card">
 <h2>📋 Telegram Proxy</h2>
 <div id="proxyList">Загрузка...</div>
@@ -75,7 +105,7 @@ h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
 <script>
 var OWNER='Modul-hub', REPO='Modul-App', FILE='data.json';
 var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+FILE;
-var data={telegram_proxy:[],subscriptions:[]};
+var data={telegram_proxy:[],subscriptions:[],announcement:{show:false,title:'',message:'',id:''}};
 var sha='';
 var editMode={proxy:null,sub:null};
 
@@ -97,19 +127,26 @@ function load(){
 }
 
 function render(){
-  // Proxy list
   var ph='';
   (data.telegram_proxy||[]).forEach(function(p,i){
     ph+='<div class="item"><span class="item-name">🔌 '+p.name+' <span style="color:rgba(255,255,255,.4);font-size:12px">('+p.type+')</span></span><button class="edit" onclick="editProxy('+i+')">✏️</button><button class="del" onclick="delP('+i+')">🗑️</button></div>';
   });
   document.getElementById('proxyList').innerHTML=ph||'<div style="color:rgba(255,255,255,.4);font-size:13px">Пусто</div>';
 
-  // Sub list
   var sh='';
   (data.subscriptions||[]).forEach(function(s,i){
     sh+='<div class="item"><span class="item-name">📄 '+s.name+'</span><button class="edit" onclick="editSub('+i+')">✏️</button><button class="del" onclick="delS('+i+')">🗑️</button></div>';
   });
   document.getElementById('subList').innerHTML=sh||'<div style="color:rgba(255,255,255,.4);font-size:13px">Пусто</div>';
+
+  // Объявление
+  var ann=data.announcement||{show:false,title:'',message:'',id:''};
+  document.getElementById('annShow').checked=ann.show;
+  document.getElementById('annTitle').value=ann.title||'';
+  document.getElementById('annMessage').value=ann.message||'';
+  document.getElementById('annId').value=ann.id||'';
+  if(ann.show){document.getElementById('annCard').classList.add('ann-active')}
+  else{document.getElementById('annCard').classList.remove('ann-active')}
 }
 
 function save(){
@@ -124,21 +161,39 @@ function save(){
   .catch(function(e){msg('Ошибка сети: '+e,0);});
 }
 
+function saveAnnouncement(){
+  if(!token.value){msg('Введи GitHub Token',0);return;}
+  data.announcement={
+    show:document.getElementById('annShow').checked,
+    title:document.getElementById('annTitle').value.trim(),
+    message:document.getElementById('annMessage').value.trim(),
+    id:document.getElementById('annId').value.trim()||Date.now().toString()
+  };
+  if(!data.announcement.title&&!data.announcement.message){msg('Заполни заголовок или сообщение',0);return;}
+  render();save();
+  msg('Объявление сохранено ✅',1);
+}
+
+function previewAnn(){
+  var p=document.getElementById('annPreview');
+  var title=document.getElementById('annTitle').value||'Без заголовка';
+  var message=document.getElementById('annMessage').value||'Без текста';
+  p.style.display='block';
+  p.innerHTML='<div class="ann-preview"><div class="icon">📢</div><div class="title">'+title+'</div><div class="msg">'+message+'</div></div>';
+}
+
 function saveProxy(){
   var n=document.getElementById('pName').value.trim();
   var l=document.getElementById('pLink').value.trim();
   var t=document.getElementById('pType').value;
   if(!n||!l){msg('Заполни название и ссылку',0);return;}
-
   if(editMode.proxy!==null){
-    // Редактирование существующего
     data.telegram_proxy[editMode.proxy].name=n;
     data.telegram_proxy[editMode.proxy].link=l;
     data.telegram_proxy[editMode.proxy].type=t;
     msg('Прокси обновлён ✅',1);
     cancelEdit('proxy');
   } else {
-    // Добавление нового
     var id=(data.telegram_proxy||[]).length+1;
     data.telegram_proxy=data.telegram_proxy||[];
     data.telegram_proxy.push({id:id,name:n,type:t,link:l});
@@ -153,15 +208,12 @@ function saveSub(){
   var n=document.getElementById('sName').value.trim();
   var l=document.getElementById('sLink').value.trim();
   if(!n||!l){msg('Заполни название и ссылку',0);return;}
-
   if(editMode.sub!==null){
-    // Редактирование существующего
     data.subscriptions[editMode.sub].name=n;
     data.subscriptions[editMode.sub].link=l;
     msg('Подписка обновлена ✅',1);
     cancelEdit('sub');
   } else {
-    // Добавление нового
     var id=(data.subscriptions||[]).length+1;
     data.subscriptions=data.subscriptions||[];
     data.subscriptions.push({id:id,name:n,app:'Универсальная',link:l});
