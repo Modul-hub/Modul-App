@@ -99,5 +99,12 @@
     "message": "🔥 Обновили список Telegram Proxy и Subscription! \n\nВремя подключиться \nк новому списку⚡",
     "id": "2026-12-49-V"
   },
-  "announcements": []
+  "announcements": [
+    {
+      "show": true,
+      "title": "",
+      "message": "✅ Обновили список Telegram Proxy \nИ Subscription! \n\nВремя подключиться к \nНовому списку🔥",
+      "id": "2026-92-55-VG"
+    }
+  ]
 }
