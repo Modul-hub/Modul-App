@@ -107,10 +107,11 @@ function openLink(link){
 function copyLink(el,link){
   navigator.clipboard.writeText(link).then(function(){
     el.classList.add('copied');
-    var n=el.querySelector('.item-name').innerText,t=el.querySelector('.tag-copy'),ot=t.innerText;
-    el.querySelector('.item-name').innerText='✅ Скопировано!';t.innerText='✔ Готово';
+    var n=el.querySelector('.item-name').innerText,t=el.querySelector('.tag-copy')||el.querySelector('.tag-github'),ot=t?t.innerText:'';
+    if(el.querySelector('.item-name'))el.querySelector('.item-name').innerText='✅ Скопировано!';
+    if(t)t.innerText='✔ Готово';
     var toastEl=document.getElementById('toast');toastEl.innerText='✅ Ссылка скопирована!';toastEl.classList.add('show');
-    setTimeout(function(){el.classList.remove('copied');el.querySelector('.item-name').innerText=n;t.innerText=ot;toastEl.classList.remove('show')},2000);
+    setTimeout(function(){el.classList.remove('copied');if(el.querySelector('.item-name'))el.querySelector('.item-name').innerText=n;if(t)t.innerText=ot;toastEl.classList.remove('show')},2000);
   }).catch(function(){
     var a=document.createElement('textarea');a.value=link;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);
     alert('✅ Ссылка скопирована!\n\n'+link);
@@ -141,75 +142,92 @@ function checkAnnouncement(){
   };
 }
 
-// === ПОИСК ПОДПИСОК НА GITHUB ===
+// === ПОИСК ССЫЛОК НА ПОДПИСКИ (только URL, не ключи) ===
+var SUB_URL_RE=/https?:\/\/[^\s"'`<>)\[\]]+(?:sub|subscription|subscribe|link|config|vpn|proxy|v2ray|hiddify|clash)[^\s"'`<>)\[\]]*/gi;
+var RAW_GH_RE=/https?:\/\/raw\.githubusercontent\.com\/[^\s"'`<>)\[\]]+/gi;
+var GIST_RE=/https?:\/\/gist\.githubusercontent\.com\/[^\s"'`<>)\[\]]+/gi;
+
+function extractSubUrls(text,set){
+  if(!text)return;
+  var m;
+  var r1=new RegExp(SUB_URL_RE.source,'gi');
+  while((m=r1.exec(text))!==null){
+    var u=m[0];
+    if(u.length>20&&u.length<500)set.add(u);
+  }
+  var r2=new RegExp(RAW_GH_RE.source,'gi');
+  while((m=r2.exec(text))!==null){
+    var u=m[0];
+    if(u.length>20&&u.length<500)set.add(u);
+  }
+  var r3=new RegExp(GIST_RE.source,'gi');
+  while((m=r3.exec(text))!==null){
+    var u=m[0];
+    if(u.length>20&&u.length<500)set.add(u);
+  }
+}
+
+function fetchReadme(repo){
+  return fetch('https://api.github.com/repos/'+repo+'/readme',{headers:{'Accept':'application/vnd.github.raw+json'}})
+    .then(function(r){return r.ok?r.text():''})
+    .catch(function(){return ''});
+}
+
 function searchGitHubSubscriptions(){
   var btn=document.getElementById('searchSubBtn');
   var list=document.getElementById('githubSubList');
+  if(!btn||!list)return;
   btn.disabled=true;
   btn.innerHTML='<span class="spinner"></span>Поиск...';
   list.style.display='block';
-  list.innerHTML='<div class="loading">🔍 Ищем подписки на GitHub...</div>';
-  
-  var queries=[
-    'subscription vpn extension:txt',
-    'vless subscription extension:txt',
-    'vmess subscription extension:json',
-    'hiddify subscription extension:txt'
-  ];
-  
-  var allResults=[];
-  var completed=0;
-  
-  queries.forEach(function(query){
-    fetch('https://api.github.com/search/code?q='+encodeURIComponent(query)+'&per_page=5')
-    .then(function(r){return r.json()})
-    .then(function(data){
-      if(data.items && data.items.length>0){
-        data.items.forEach(function(item){
-          if(item.html_url && item.html_url.indexOf('github.com')>=0){
-            allResults.push({
-              name:item.name||'Подписка',
-              link:item.html_url,
-              repo:item.repository.full_name
-            });
-          }
-        });
-      }
-      completed++;
-      if(completed===queries.length){
-        displayGitHubResults(allResults);
-      }
-    })
-    .catch(function(){
-      completed++;
-      if(completed===queries.length){
-        displayGitHubResults(allResults);
-      }
+  list.innerHTML='<div class="loading">🔍 Ищем ссылки на подписки...</div>';
+
+  var query='vpn+subscription+OR+v2ray+sub+OR+hiddify+config+OR+clash+proxy+in:name,description,readme';
+  var searchUrl='https://api.github.com/search/repositories?q='+query+'&sort=updated&order=desc&per_page=10';
+
+  fetch(searchUrl)
+  .then(function(r){return r.json()})
+  .then(function(data){
+    if(!data.items||data.items.length===0){
+      finishSearch(list,btn,[]);
+      return;
+    }
+    var repos=data.items.map(function(it){return it.full_name});
+    var readmePromises=repos.map(function(rp){
+      return fetchReadme(rp).then(function(txt){return {repo:rp,text:txt}});
     });
-  });
+    Promise.all(readmePromises).then(function(results){
+      var set=new Set();
+      results.forEach(function(res){
+        extractSubUrls(res.text,set);
+        var b64=res.text.match(/[A-Za-z0-9+\/=]{80,}/g);
+        if(b64){b64.slice(0,20).forEach(function(s){try{extractSubUrls(atob(s),set)}catch(e){}});}
+      });
+      var arr=Array.from(set).slice(0,15);
+      finishSearch(list,btn,arr);
+    });
+  })
+  .catch(function(){finishSearch(list,btn,[])});
 }
 
-function displayGitHubResults(results){
-  var btn=document.getElementById('searchSubBtn');
-  var list=document.getElementById('githubSubList');
+function finishSearch(list,btn,arr){
   btn.disabled=false;
   btn.innerHTML='🔍 Найти подписки на GitHub';
-  
-  if(results.length===0){
+  if(!arr||arr.length===0){
     list.innerHTML='<div class="loading">😔 Ничего не найдено. Попробуй позже.</div>';
     return;
   }
-  
-  var html='<h3 style="text-align:center;margin-bottom:16px;color:#a78bfa">🔍 Найдено на GitHub ('+results.length+' шт.)</h3>';
-  results.forEach(function(r,i){
-    html+='<div class="item-card" data-copy="'+r.link+'">';
-    html+='<div class="item-name">'+r.name+'<br><span style="font-size:11px;color:rgba(255,255,255,0.5)">'+r.repo+'</span></div>';
+  var html='<h3 style="text-align:center;margin:0 0 16px;color:#a78bfa">🔍 Найдено ссылок на подписки: '+arr.length+'</h3>';
+  arr.forEach(function(link,i){
+    var short=link.length>50?link.slice(0,50)+'…':link;
+    var safe=link.replace(/"/g,'&quot;');
+    html+='<div class="item-card" data-copy="'+safe+'">';
+    html+='<div class="item-name" style="font-size:12px;font-weight:normal;word-break:break-all">'+short+'</div>';
     html+='<span class="tag tag-github">📋 Копировать</span>';
     html+='</div>';
   });
-  
   list.innerHTML=html;
-  toast('✅ Найдено '+results.length+' подписок');
+  toast('✅ Найдено '+arr.length+' ссылок на подписки');
 }
 
 document.addEventListener('click',function(e){
