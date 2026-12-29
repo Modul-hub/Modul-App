@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>Modul App V1.1</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -32,7 +31,7 @@ body{font-family:Arial,sans-serif;background:#000;min-height:100vh;display:flex;
 .refresh-btn{display:block;margin:0 auto 8px;background:rgba(100,180,255,0.15);color:#64b4ff;border:1px solid rgba(100,180,255,0.4);border-radius:20px;padding:10px 22px;font-size:14px;font-weight:bold;cursor:pointer;transition:all 0.3s}
 .refresh-btn:hover{background:rgba(100,180,255,0.25);transform:scale(1.03)}
 .refresh-btn:disabled{opacity:0.5;cursor:not-allowed}
-.refresh-btn .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(100,180,255,0.3);border-top-color:#64b4ff;border-radius:50%;animation:spin 0.8s linear infinite;vertical-align:middle;margin-right:6px}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(100,180,255,0.3);border-top-color:#64b4ff;border-radius:50%;animation:spin 0.8s linear infinite;vertical-align:middle;margin-right:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .last-update{text-align:center;font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:20px}
 .filter-container{display:flex;justify-content:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
@@ -71,8 +70,6 @@ h2{text-align:center;margin-bottom:20px}
 .privacy-content{max-width:650px;margin:0 auto;padding:20px 20px 60px;line-height:1.7;font-size:14px;color:rgba(255,255,255,0.85)}
 .privacy-content h3{color:white;margin:24px 0 12px;font-size:16px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.1)}
 .privacy-content p{margin-bottom:12px}
-.privacy-content ul{margin-left:20px;margin-bottom:12px}
-.privacy-content li{margin-bottom:6px}
 .privacy-content strong{color:white}
 .privacy-content a{color:#64b4ff;text-decoration:none}
 @media(max-width:400px){.btn{width:240px;height:72px;font-size:16px}.app-subtitle .line{font-size:19px}}
@@ -88,32 +85,32 @@ h2{text-align:center;margin-bottom:20px}
 <span class="line">и <span class="accent">Subscription</span></span>
 </div>
 <div class="buttons-container">
-<div class="btn" onclick="showProxy()"><svg viewBox="0 0 24 24"><path d="M21.5 4.5L2.5 12.5l6 2 2 6 11-16z"/><path d="M8.5 14.5L12 20.5"/></svg>Telegram Proxy</div>
-<div class="btn" onclick="showSubscription()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10"/><path d="M7 12h6"/><path d="M7 16h4"/></svg>Subscription</div>
+<div class="btn" data-action="proxy"><svg viewBox="0 0 24 24"><path d="M21.5 4.5L2.5 12.5l6 2 2 6 11-16z"/><path d="M8.5 14.5L12 20.5"/></svg>Telegram Proxy</div>
+<div class="btn" data-action="subscription"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10"/><path d="M7 12h6"/><path d="M7 16h4"/></svg>Subscription</div>
 </div>
 </div>
 <div id="proxyScreen" class="screen">
-<div class="back-btn" onclick="goBack()">←</div>
+<div class="back-btn" data-action="back">←</div>
 <h2>Telegram Proxy</h2>
-<button class="refresh-btn" id="refreshProxyBtn" onclick="refreshProxy()">🔄 Обновить список</button>
+<button class="refresh-btn" id="refreshProxyBtn" data-action="refresh-proxy">🔄 Обновить список</button>
 <div class="last-update" id="lastUpdateProxy">Загрузка...</div>
-<div class="filter-container">
-<button class="filter-btn active" onclick="filterProxies('all',this)">Все</button>
-<button class="filter-btn" onclick="filterProxies('MTProto',this)">MTProto</button>
-<button class="filter-btn" onclick="filterProxies('WEB',this)">WEB</button>
+<div class="filter-container" id="filterContainer">
+<button class="filter-btn active" data-filter="all">Все</button>
+<button class="filter-btn" data-filter="MTProto">MTProto</button>
+<button class="filter-btn" data-filter="WEB">WEB</button>
 </div>
 <div class="item-list" id="proxyList"><div class="loading">Загрузка...</div></div>
 </div>
 <div id="subscriptionScreen" class="screen">
-<div class="back-btn" onclick="goBack()">←</div>
+<div class="back-btn" data-action="back">←</div>
 <h2>Subscription</h2>
 <p class="hint">Нажми на карточку — ссылка скопируется в буфер обмена</p>
-<button class="refresh-btn" id="refreshSubBtn" onclick="refreshSub()">🔄 Обновить список</button>
+<button class="refresh-btn" id="refreshSubBtn" data-action="refresh-sub">🔄 Обновить список</button>
 <div class="last-update" id="lastUpdateSub">Загрузка...</div>
 <div class="item-list" id="subscriptionList"><div class="loading">Загрузка...</div></div>
 </div>
 <div id="aboutScreen" class="screen">
-<div class="back-btn" onclick="goBack()">←</div>
+<div class="back-btn" data-action="back">←</div>
 <h2>О приложении</h2>
 <div class="about-content">
 <div class="about-logo">📱</div>
@@ -121,12 +118,12 @@ h2{text-align:center;margin-bottom:20px}
 <div class="about-version">Версия 1.1</div>
 <div class="about-links">
 <a class="about-link" href="tg://resolve?domain=ModulAP"><svg viewBox="0 0 24 24"><path d="M21.5 4.5L2.5 12.5l6 2 2 6 11-16z"/></svg><div class="about-link-text"><div class="about-link-title">Telegram канал</div><div class="about-link-desc">@ModulAP — новости и обновления</div></div></a>
-<div class="about-link" onclick="showPrivacy()"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><div class="about-link-text"><div class="about-link-title">Политика конфиденциальности</div><div class="about-link-desc">Как мы работаем с данными</div></div></div>
+<div class="about-link" data-action="privacy"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><div class="about-link-text"><div class="about-link-title">Политика конфиденциальности</div><div class="about-link-desc">Как мы работаем с данными</div></div></div>
 </div>
 </div>
 </div>
 <div id="privacyScreen" class="screen">
-<div class="back-btn" onclick="goBack()">←</div>
+<div class="back-btn" data-action="back">←</div>
 <h2>Политика конфиденциальности</h2>
 <div class="privacy-content">
 <p><strong>Дата вступления в силу:</strong> 29 декабря 2026 г.</p>
@@ -156,27 +153,9 @@ h2{text-align:center;margin-bottom:20px}
 </div>
 </div>
 <div class="footer" id="footer">
-<div class="about-btn" onclick="showAbout()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>О приложении</div>
+<div class="about-btn" data-action="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>О приложении</div>
 </div>
 <div class="toast" id="toast">✅ Ссылка скопирована!</div>
-<script>
-var API_URL='https://api.github.com/repos/Modul-hub/Modul-App/contents/data.json?ref=main';
-var RAW_URL='https://raw.githubusercontent.com/Modul-hub/Modul-App/main/data.json';
-var appData=null,lastUpdateTime=null,isLoading=false,currentFilter='all';
-function showProxy(){document.getElementById('mainScreen').style.display='none';document.getElementById('footer').style.display='none';document.getElementById('proxyScreen').classList.add('active');autoRefresh('proxy')}
-function showSubscription(){document.getElementById('mainScreen').style.display='none';document.getElementById('footer').style.display='none';document.getElementById('subscriptionScreen').classList.add('active');autoRefresh('sub')}
-function showAbout(){document.getElementById('mainScreen').style.display='none';document.getElementById('footer').style.display='none';document.getElementById('aboutScreen').classList.add('active')}
-function showPrivacy(){document.getElementById('aboutScreen').classList.remove('active');document.getElementById('privacyScreen').classList.add('active')}
-function goBack(){document.getElementById('proxyScreen').classList.remove('active');document.getElementById('subscriptionScreen').classList.remove('active');document.getElementById('aboutScreen').classList.remove('active');document.getElementById('privacyScreen').classList.remove('active');document.getElementById('mainScreen').style.display='block';document.getElementById('footer').style.display='flex'}
-function decodeBase64(str){try{var binary=atob(str.replace(/\n/g,''));var bytes=new Uint8Array(binary.length);for(var i=0;i<binary.length;i++){bytes[i]=binary.charCodeAt(i)}return new TextDecoder('utf-8').decode(bytes)}catch(e){return str}}
-function finish(type){lastUpdateTime=new Date();if(type==='proxy')renderProxies();else renderSubs();updateLastUpdateText(type);isLoading=false}
-function handleError(type){isLoading=false;if(appData){if(type==='proxy')renderProxies();else renderSubs();updateLastUpdateText(type,true)}else{if(type==='proxy')document.getElementById('proxyList').innerHTML='<div class="loading">❌ Ошибка загрузки</div>';else document.getElementById('subscriptionList').innerHTML='<div class="loading">❌ Ошибка загрузки</div>'}}
-function autoRefresh(type){if(isLoading)return;isLoading=true;fetch(API_URL+'&='+Date.now()).then(function(r){return r.json()}).then(function(d){if(d.content){appData=JSON.parse(decodeBase64(d.content));finish(type)}else{throw new Error('no content')}}).catch(function(){fetch(RAW_URL+'?t='+Date.now()).then(function(r){return r.json()}).then(function(d){appData=d;finish(type)}).catch(function(){handleError(type)})})}
-function refreshProxy(){var btn=document.getElementById('refreshProxyBtn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Обновление...';isLoading=false;autoRefresh('proxy');setTimeout(function(){btn.disabled=false;btn.innerHTML='🔄 Обновить список';toast('✅ Список обновлён')},1500)}
-function refreshSub(){var btn=document.getElementById('refreshSubBtn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Обновление...';isLoading=false;autoRefresh('sub');setTimeout(function(){btn.disabled=false;btn.innerHTML='🔄 Обновить список';toast('✅ Список обновлён')},1500)}
-function updateLastUpdateText(type,isError){var el=document.getElementById(type==='proxy'?'lastUpdateProxy':'lastUpdateSub');if(!el)return;if(isError){el.innerText='⚠️ Не удалось обновить, показаны старые данные';el.style.color='rgba(255,200,100,0.7)';return}if(!lastUpdateTime){el.innerText='';return}var diff=Math.floor((new Date()-lastUpdateTime)/1000);var text='';if(diff<5)text='Обновлено: только что';else if(diff<60)text='Обновлено: '+diff+' сек назад';else if(diff<3600)text='Обновлено: '+Math.floor(diff/60)+' мин назад';else text='Обновлено: '+Math.floor(diff/3600)+' ч назад';el.innerText=text;el.style.color='rgba(255,255,255,0.4)'}
-function filterProxies(type,btn){currentFilter=type;var buttons=document.querySelectorAll('.filter-btn');for(var i=0;i<buttons.length;i++)buttons[i].classList.remove('active');if(btn)btn.classList.add('active');renderProxies()}
-function renderProxies(){if(!appData||!appData.telegram_proxy){document.getElementById('proxyList').innerHTML='<div class="loading">Загрузка...</div>';return}var html='';var list=appData.telegram_proxy;for(var i=0;i<list.length;i++){var p=list[i];if(currentFilter!=='all'&&p.type!==currentFilter)continue;var cls=p.type==='MTProto'?'tag-mtproto':'tag-web';html+='<div class="item-card" onclick="openLink(this,\''+p.link+'\')"><div class="item-name">'+p.name+'</div><div class="item-right"><span class="tag '+cls+'">'+p.type+'</span><button class="ping-btn" onclick="testPing(event,this,\''+p.link+'\')">⚡</button></div></div>'}document.getElementById('proxyList').innerHTML=html||'<div class="loading">Пусто</div>'}
-function testPing(event,btn,link){event.stopPropagation();var server=extractServer(link);if(!server){toast('❌ Не удалось определить сервер');return}var originalText=btn.innerText;btn.innerText='⏳';btn.disabled=true;btn.style.color='';var pings=[];var attempts=3;var current=0;var finished=false;var timeout=setTimeout(function(){if(!finished){finished=true;if(pings.length>0){showResult(Math.min.apply(null,pings),btn)}else{btn.innerText='∞ мс';btn.style.color='#ef4444';btn.disabled=false}}},8000);function doPing(){if(finished||current>=attempts){if(!finished&&pings.length>0){finished=true;clearTimeout(timeout);showResult(Math.min.apply(null,pings),btn)}return}var start=performance.now();var img=new Image();var url='https://'+server+'/favicon.ico?'+Date.now()+'_'+current;img.onload=img.onerror=function(){if(finished)return;var ping=Math.max(1,Math.round(performance.now()-start));pings.push(ping);current++;setTimeout(doPing,200)};setTimeout(function(){if(!img.complete&&!finished){img.src='';current++;setTimeout(doPing,100)}},3000);img.src=url}function showResult(ping,button){var color;if(ping<80)color='#4ade80';else if(ping<150)color='#84cc16';else if(ping<250)color='#fbbf24';else if(ping<400)color='#f97316';else color='#ef4444';button.innerText=ping+' мс';button.style.color=color;button.disabled=false}doPing()}
-function extractServer(link){try{return new URL(link).searchParams.get('server')}catch(e){return null}}
-function renderSubs(){if(!appData||!appData.subscriptions){document.getElementById('subscriptionList').innerHTML='<div class="loading">Загрузка...</div>';return}var html='';var list=appData.subscriptions;for(var i=0;i<list.length;i++){var s=list[
+<script src="app.js"></script>
+</body>
+</html>
