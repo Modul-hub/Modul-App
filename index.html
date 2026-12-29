@@ -1,4 +1,18 @@
 <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <style>
+                body {
+                  background-color: white; /* Ensure the iframe has a white background */
+                }
+
+                
+              </style>
+                        </head>
+                        <body>
+                            <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -21,7 +35,6 @@
             overflow-x: hidden;
             position: relative;
         }
-
         .bottom-glow {
             position: fixed; bottom: 0; left: 0;
             width: 100%; height: 50%;
@@ -52,7 +65,6 @@
             0%,100% { opacity: 0.5; transform: translateX(0); }
             50% { opacity: 0.8; transform: translateX(20px); }
         }
-
         .app-name {
             position: fixed; top: 24px; left: 24px;
             font-size: 18px; font-weight: bold;
@@ -61,7 +73,6 @@
         .app-subtitle { text-align: center; margin-bottom: 60px; padding: 0 20px; position: relative; z-index: 2; }
         .app-subtitle .line { display: block; font-size: 22px; font-weight: bold; color: rgba(255,255,255,0.8); margin: 10px 0; }
         .app-subtitle .accent { color: white; }
-
         .buttons-container { display: flex; flex-direction: column; gap: 30px; align-items: center; position: relative; z-index: 2; }
         .btn {
             width: 280px; height: 80px; border-radius: 40px;
@@ -73,7 +84,6 @@
         .btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
         .btn:active { transform: scale(0.95); }
         .btn svg { width: 26px; height: 26px; fill: none; stroke: rgba(255,255,255,0.85); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
-
         .footer {
             position: fixed; bottom: 28px; left: 0; width: 100%;
             display: flex; justify-content: center; z-index: 2;
@@ -88,7 +98,6 @@
         }
         .about-btn:hover { color: white; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.1); transform: scale(1.03); }
         .about-btn svg { width: 16px; height: 16px; fill: none; stroke: rgba(255,255,255,0.7); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-
         .screen { display: none; width: 100%; min-height: 100vh; padding: 80px 20px 20px; position: relative; z-index: 2; }
         .screen.active { display: block; }
         .back-btn {
@@ -99,7 +108,6 @@
             display: flex; align-items: center; justify-content: center; z-index: 10; backdrop-filter: blur(10px);
         }
         .back-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
-
         .refresh-btn {
             display: block; margin: 0 auto 8px;
             background: rgba(100,180,255,0.15); color: #64b4ff;
@@ -120,39 +128,15 @@
             vertical-align: middle; margin-right: 6px;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
-
-        .last-update {
-            text-align: center;
-            font-size: 12px;
-            color: rgba(255,255,255,0.4);
-            margin-bottom: 20px;
-        }
-
-        .filter-container {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
+        .last-update { text-align: center; font-size: 12px; color: rgba(255,255,255,0.4); margin-bottom: 20px; }
+        .filter-container { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
         .filter-btn {
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.2);
-            color: rgba(255,255,255,0.7);
-            padding: 8px 20px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.7); padding: 8px 20px; border-radius: 20px;
+            font-size: 13px; font-weight: bold; cursor: pointer; transition: all 0.3s;
         }
         .filter-btn:hover { background: rgba(255,255,255,0.15); color: white; }
-        .filter-btn.active {
-            background: rgba(100,180,255,0.2);
-            border-color: rgba(100,180,255,0.5);
-            color: #64b4ff;
-        }
-
+        .filter-btn.active { background: rgba(100,180,255,0.2); border-color: rgba(100,180,255,0.5); color: #64b4ff; }
         .item-list { max-width: 500px; margin: 0 auto; }
         .item-card {
             background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
@@ -168,25 +152,15 @@
         .tag-mtproto { background: rgba(100,180,255,0.25); color: #64b4ff; }
         .tag-web { background: rgba(100,255,180,0.25); color: #64ffb4; }
         .tag-copy { background: rgba(74,222,128,0.25); color: #4ade80; white-space: nowrap; }
-        
         .ping-btn {
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.2);
-            color: rgba(255,255,255,0.8);
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            white-space: nowrap;
-            min-width: 55px;
-            text-align: center;
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.8); padding: 4px 10px; border-radius: 12px;
+            font-size: 11px; font-weight: bold; cursor: pointer; transition: all 0.3s;
+            white-space: nowrap; min-width: 55px; text-align: center;
         }
         .ping-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
         .ping-btn:active { transform: scale(0.95); }
         .ping-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
         .loading { text-align: center; padding: 40px; color: rgba(255,255,255,0.5); }
         h2 { text-align: center; margin-bottom: 20px; }
         .hint { text-align: center; color: rgba(255,255,255,0.5); margin-bottom: 16px; font-size: 13px; }
@@ -194,59 +168,31 @@
             position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
             background: rgba(100,255,150,0.95); color: #000;
             padding: 12px 24px; border-radius: 24px; font-size: 14px; font-weight: bold;
-            opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100;
-            white-space: nowrap;
+            opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100; white-space: nowrap;
         }
         .toast.show { opacity: 1; }
-
-        .about-content {
-            max-width: 500px;
-            margin: 0 auto;
-            text-align: center;
-            padding: 20px;
-        }
+        .about-content { max-width: 500px; margin: 0 auto; text-align: center; padding: 20px; }
         .about-logo {
-            width: 100px;
-            height: 100px;
-            border-radius: 24px;
+            width: 100px; height: 100px; border-radius: 24px;
             background: linear-gradient(135deg, rgba(100,180,255,0.3), rgba(100,255,180,0.3));
             border: 2px solid rgba(100,180,255,0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 20px;
-            font-size: 48px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px; font-size: 48px;
         }
         .about-title { font-size: 28px; font-weight: bold; margin-bottom: 8px; }
         .about-version { font-size: 14px; color: rgba(255,255,255,0.5); margin-bottom: 30px; }
         .about-links { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
         .about-link {
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 12px;
-            padding: 16px;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-decoration: none;
-            color: white;
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 14px;
+            cursor: pointer; transition: all 0.3s; text-decoration: none; color: white;
         }
         .about-link:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); transform: translateY(-2px); }
         .about-link svg { width: 24px; height: 24px; fill: none; stroke: rgba(255,255,255,0.85); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
         .about-link-text { flex: 1; text-align: left; }
         .about-link-title { font-size: 16px; font-weight: bold; margin-bottom: 4px; }
         .about-link-desc { font-size: 12px; color: rgba(255,255,255,0.5); }
-
-        .privacy-content {
-            max-width: 650px;
-            margin: 0 auto;
-            padding: 20px 20px 60px;
-            line-height: 1.7;
-            font-size: 14px;
-            color: rgba(255,255,255,0.85);
-        }
+        .privacy-content { max-width: 650px; margin: 0 auto; padding: 20px 20px 60px; line-height: 1.7; font-size: 14px; color: rgba(255,255,255,0.85); }
         .privacy-content h3 { color: white; margin: 24px 0 12px; font-size: 16px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.1); }
         .privacy-content h4 { color: rgba(255,255,255,0.9); margin: 16px 0 8px; font-size: 14px; }
         .privacy-content p { margin-bottom: 12px; }
@@ -255,7 +201,6 @@
         .privacy-content strong { color: white; }
         .privacy-content a { color: #64b4ff; text-decoration: none; }
         .privacy-content a:hover { text-decoration: underline; }
-
         @media (max-width: 400px) {
             .btn { width: 240px; height: 72px; font-size: 16px; }
             .app-subtitle .line { font-size: 19px; }
@@ -265,7 +210,6 @@
 <body>
     <div class="bottom-glow"></div>
     <div class="bottom-glow-2"></div>
-
     <div class="app-name">Modul App</div>
 
     <div id="mainScreen">
@@ -342,51 +286,72 @@
         <h2>Политика конфиденциальности</h2>
         <div class="privacy-content">
             <p><strong>Дата вступления в силу:</strong> 29 декабря 2026 г.<br><strong>Последнее обновление:</strong> 29 декабря 2026 г.</p>
-
             <h3>1. Общие положения</h3>
-            <p>1.1. Настоящая Политика конфиденциальности (далее — «Политика») описывает, как разработчики приложения <strong>Modul App</strong> (далее — «Приложение», «мы», «нас», «разработчики») собирают, используют, хранят, обрабатывают и защищают информацию, которая может быть получена при использовании Приложения.</p>
-            <p>1.2. Приложение Modul App доступно на платформе Android и через веб-версию. Настоящая Политика применяется ко всем версиям и платформам Приложения.</p>
-            <p>1.3. Используя Приложение, вы подтверждаете, что ознакомились с настоящей Политикой и соглашаетесь с её условиями. Если вы не согласны с условиями Политики, пожалуйста, прекратите использование Приложения.</p>
-            <p>1.4. Настоящая Политика составлена в соответствии с Федеральным законом Российской Федерации № 152-ФЗ «О персональных данных», Общим регламентом по защите данных (GDPR) Европейского союза, а также правилами Google Play и RuStore.</p>
+            <p>1.1. Настоящая Политика конфиденциальности описывает, как разработчики приложения <strong>Modul App</strong> собирают, используют, хранят и защищают информацию.</p>
+            <p>1.2. Приложение доступно на платформе Android и через веб-версию. Политика применяется ко всем версиям.</p>
+            <p>1.3. Используя Приложение, вы подтверждаете согласие с условиями Политики.</p>
+            <p>1.4. Политика составлена в соответствии с ФЗ № 152-ФЗ «О персональных данных», GDPR, а также правилами Google Play и RuStore.</p>
+            <h3>2. Какие данные собираются</h3>
+            <p>Приложение <strong>НЕ собирает персональные данные</strong>. Мы не запрашиваем имя, email, телефон, геолокацию, контакты, фото, историю браузера, платёжную информацию или любые другие личные данные.</p>
+            <p>Приложение <strong>НЕ требует</strong> регистрации или создания аккаунта.</p>
+            <h3>3. Техническая информация</h3>
+            <p>Для работы могут обрабатываться: IP-адрес (серверами GitHub и Telegram), тип устройства, версия приложения. Разработчики не имеют доступа к этим данным.</p>
+            <h3>4. Хранение данных</h3>
+            <p>Приложение использует локальное хранилище только для кэширования списка прокси. Данные не передаются разработчикам.</p>
+            <h3>5. Передача третьим лицам</h3>
+            <p>Мы не передаём, не продаём и не обмениваемся информацией с третьими лицами. Приложение не содержит рекламных SDK, аналитики и трекеров.</p>
+            <h3>6. Cookies</h3>
+            <p>Приложение не использует cookies, пиксели и веб-маяки.</p>
+            <h3>7. Безопасность</h3>
+            <p>Исходный код открыт. Приложение не содержит вредоносного кода и не запрашивает избыточных разрешений.</p>
+            <h3>8. Несовершеннолетние</h3>
+            <p>Приложение не предназначено для лиц младше 14 лет без согласия родителей.</p>
+            <h3>9. Контакты</h3>
+            <p>По всем вопросам: <a href="tg://resolve?domain=ModulAP">@ModulAP</a></p>
+            <p style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.2); font-size: 13px; color: rgba(255,255,255,0.6);">
+                <strong>Используя Приложение, вы соглашаетесь с данной политикой.</strong><br><br>
+                © 2026 Modul App. Все права защищены.
+            </p>
+        </div>
+    </div>
 
-            <h3>2. Термины и определения</h3>
-            <p>В настоящей Политике используются следующие термины:</p>
-            <ul>
-                <li><strong>Пользователь</strong> — физическое лицо, использующее Приложение.</li>
-                <li><strong>Персональные данные</strong> — любая информация, относящаяся к прямо или косвенно определённому физическому лицу.</li>
-                <li><strong>Обработка персональных данных</strong> — любое действие с персональными данными, включая сбор, хранение, использование и удаление.</li>
-                <li><strong>Оператор</strong> — разработчики приложения Modul App, осуществляющие обработку персональных данных.</li>
-                <li><strong>Прокси-сервер</strong> — промежуточный сервер, обеспечивающий подключение к сети Telegram или другим сервисам.</li>
-                <li><strong>Cookie</strong> — небольшие текстовые файлы, сохраняемые на устройстве Пользователя.</li>
-            </ul>
+    <div class="footer" id="footer">
+        <div class="about-btn" onclick="showAbout()">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            О приложении
+        </div>
+    </div>
 
-            <h3>3. Оператор персональных данных</h3>
-            <p>3.1. Оператором данных, собираемых через Приложение, является разработчик Modul App.</p>
-            <p>3.2. Связаться с оператором можно через Telegram-канал: <a href="tg://resolve?domain=ModulAP">@ModulAP</a>.</p>
-            <p>3.3. Приложение не является юридическим лицом и действует в рамках законодательства Российской Федерации о персональных данных.</p>
+    <div class="toast" id="toast">✅ Ссылка скопирована!</div>
 
-            <h3>4. Какие данные собираются</h3>
-            <h4>4.1. Персональные данные</h4>
-            <p>Приложение <strong>НЕ собирает персональные данные</strong> Пользователей. Мы намеренно разработали Приложение таким образом, чтобы минимизировать сбор любой информации.</p>
-            <p>Приложение <strong>НЕ запрашивает и НЕ получает</strong> следующий тип информации:</p>
-            <ul>
-                <li>Имя, фамилию, отчество Пользователя;</li>
-                <li>Адрес электронной почты;</li>
-                <li>Номер телефона;</li>
-                <li>Геолокацию (местоположение);</li>
-                <li>Контакты из телефонной книги;</li>
-                <li>Фотографии и медиафайлы;</li>
-                <li>Историю браузера;</li>
-                <li>Данные об установленных приложениях;</li>
-                <li>Платёжную информацию;</li>
-                <li>Данные о состоянии здоровья;</li>
-                <li>Биометрические данные;</li>
-                <li>Любые другие персональные данные.</li>
-            </ul>
-            <p>Приложение <strong>НЕ требует</strong> регистрации, создания аккаунта или предоставления какой-либо личной информации для использования.</p>
+    <script>
+        var API_URL = 'https://api.github.com/repos/Modul-hub/Modul-App/contents/data.json?ref=main';
+        var RAW_URL = 'https://raw.githubusercontent.com/Modul-hub/Modul-App/main/data.json';
+        var appData = null;
+        var lastUpdateTime = null;
+        var isLoading = false;
+        var currentFilter = 'all';
 
-            <h4>4.2. Техническая информация</h4>
-            <p>Для обеспечения работоспособности Приложения могут автоматически обрабатываться следующие технические данные:</p>
-            <ul>
-                <li><strong>IP-адрес</strong> — обрабатывается серверами GitHub и Telegram при подключении к прокси-серверам. Разработчики Приложения не имеют доступа к IP-адресам Пользователей.</li>
-                <li><strong>Тип устройства и операционная система</s
+        function showProxy() {
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('footer').style.display = 'none';
+            document.getElementById('proxyScreen').classList.add('active');
+            autoRefresh('proxy');
+        }
+        function showSubscription() {
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('footer').style.display = 'none';
+            document.getElementById('subscriptionScreen').classList.add('active');
+            autoRefresh('sub');
+        }
+        function showAbout() {
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('footer').style.display = 'none';
+            document.getElementById('aboutScreen').classList.add('active');
+        }
+        function showPrivacy() {
+            document.getElementById('aboutScreen').classList.remove('active');
+            document.getElementById('privacyScreen').classList.add('active');
+        }
+        function goBack() {
+            docume
