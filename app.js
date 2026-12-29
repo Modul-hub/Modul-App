@@ -19,9 +19,8 @@ function copyLink(el,link){navigator.clipboard.writeText(link).then(function(){e
 function toast(text){var t=document.getElementById('toast');t.innerText=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)}
 function checkAnnouncement(){if(!appData)return;var anns=[];if(appData.announcements&&Array.isArray(appData.announcements))anns=appData.announcements.filter(function(a){return a.show});if(anns.length===0&&appData.announcement&&appData.announcement.show)anns=[appData.announcement];if(anns.length===0)return;var ann=anns[anns.length-1];if(!ann.title&&!ann.message)return;var seen=localStorage.getItem('ann_seen');if(seen===ann.id)return;document.getElementById('annTitle').innerText=ann.title||'Объявление';document.getElementById('annMessage').innerText=ann.message||'';document.getElementById('announcementOverlay').classList.add('show');document.getElementById('annClose').onclick=function(){document.getElementById('announcementOverlay').classList.remove('show');localStorage.setItem('ann_seen',ann.id)}}
 
-// === ПОИСК ПОДПИСОК БЕЗ ТОКЕНА (через raw.githubusercontent.com) ===
+// === ПОИСК ПОДПИСОК (ИСПРАВЛЕНО: только прямые ссылки на файлы) ===
 
-// Список репозиториев с подписками (можно расширять через админку)
 var SUB_REPOS=[
   'ALIILAPRO/v2rayNG-Config',
   'yebekhe/TelegramV2rayCollector',
@@ -65,16 +64,33 @@ var SUB_REPOS=[
   'V2ray-Collector/V2ray'
 ];
 
-// Файлы для парсинга в каждом репо (README + возможные файлы подписок)
 var FILES_TO_CHECK=['README.md','readme.md','README','sub.txt','config.txt','vpn.txt','proxy.txt','subscription.txt','v2ray.txt','vless.txt','vmess.txt','clash.yaml','hiddify.json'];
 
+// Паттерны — ищем ТОЛЬКО прямые ссылки на файлы, НЕ страницы репозиториев
 var URL_PATTERNS=[
-  /https?:\/\/[^\s"'`<>\[\]]*(?:sub|subscription|subscribe|link|config|vpn|proxy|v2ray|hiddify|clash|vless|vmess|trojan|sing-box|singbox|wireguard|shadowsocks)[^\s"'`<>\[\]]*/gi,
-  /https?:\/\/raw\.githubusercontent\.com\/[^\s"'`<>\[\]]+/gi,
-  /https?:\/\/gist\.githubusercontent\.com\/[^\s"'`<>\[\]]+/gi,
-  /https?:\/\/[^\s"'`<>\[\]]*\.github\.io\/[^\s"'`<>\[\]]*(?:sub|config|vpn)[^\s"'`<>\[\]]*/gi,
-  /https?:\/\/[^\s"'`<>\[\]]*\/(?:sub|config|link|vpn)[^\s"'`<>\[\]]*/gi
+  // Прямые ссылки на raw.githubusercontent.com
+  /https?:\/\/raw\.githubusercontent\.com\/[^\s"'`<>\[\])]+/gi,
+  // Прямые ссылки на gist.githubusercontent.com
+  /https?:\/\/gist\.githubusercontent\.com\/[^\s"'`<>\[\])]+/gi,
+  // Ссылки на github.io с ключевыми словами
+  /https?:\/\/[^\s"'`<>\[\])]+\.github\.io\/[^\s"'`<>\[\])]*(?:sub|config|vpn|proxy)[^\s"'`<>\[\])]*\.txt/gi,
+  // Ссылки на подписки (с ключевыми словами в пути или расширением файла)
+  /https?:\/\/[^\s"'`<>\[\])]+\/(?:sub|subscription|subscribe|config|link|vpn|proxy)[^\s"'`<>\[\])]*\.(?:txt|json|yaml|yml|conf)/gi,
+  // Ссылки с ключевыми словами в домене
+  /https?:\/\/[^\s"'`<>\[\])]*(?:sub|vpn|proxy|v2ray|hiddify|clash)[^\s"'`<>\[\])]*\.(?:com|net|org|ru|ir|dev)\/[^\s"'`<>\[\])]*(?:sub|config|link|vpn|proxy)[^\s"'`<>\[\])]*(?:\.(?:txt|json|yaml|yml))?/gi
 ];
+
+function isValidSubUrl(url){
+  // Отсеиваем ссылки на страницы репозиториев GitHub
+  if(/github\.com\/[^\/]+\/[^\/]+$/.test(url))return false;
+  if(/github\.com\/[^\/]+\/[^\/]+\/tree\//.test(url))return false;
+  if(/github\.com\/[^\/]+\/[^\/]+\/blob\//.test(url))return false;
+  // Отсеиваем ссылки без ключевых слов подписок
+  var hasKeyword=/(?:sub|subscription|subscribe|config|link|vpn|proxy|v2ray|hiddify|clash|vless|vmess|trojan|sing-box|singbox|wireguard|shadowsocks)/i.test(url);
+  var hasExtension=/\.(?:txt|json|yaml|yml|conf)$/i.test(url);
+  var isRaw=/raw\.githubusercontent\.com|gist\.githubusercontent\.com/i.test(url);
+  return hasKeyword||hasExtension||isRaw;
+}
 
 function extractUrls(text,set){
   if(!text)return;
@@ -82,10 +98,11 @@ function extractUrls(text,set){
     var m;
     var r=new RegExp(re.source,'gi');
     while((m=r.exec(text))!==null){
-      var u=m[0].replace(/[.)]$/,'');
-      if(u.length>20&&u.length<500)set.add(u);
+      var u=m[0].replace(/[.)\],;]+$/,'');
+      if(u.length>20&&u.length<500&&isValidSubUrl(u))set.add(u);
     }
   });
+  // Декодируем base64 блоки
   var b64=text.match(/[A-Za-z0-9+\/=]{60,}/g);
   if(b64){b64.slice(0,50).forEach(function(s){try{extractUrls(atob(s),set)}catch(e){}});}
 }
@@ -101,7 +118,7 @@ function searchGitHubSubscriptions(){
   btn.disabled=true;
   btn.innerHTML='<span class="spinner"></span>Поиск...';
   list.style.display='block';
-  list.innerHTML='<div class="loading">🔍 Ищем подписки (без токена)...</div>';
+  list.innerHTML='<div class="loading">🔍 Ищем прямые ссылки на подписки...</div>';
 
   var allUrls=new Set();
   var tasks=[];
@@ -114,27 +131,24 @@ function searchGitHubSubscriptions(){
   }
 
   SUB_REPOS.forEach(function(repo){
-    // Пробуем несколько файлов в каждом репо
     var fileTasks=FILES_TO_CHECK.slice(0,3).map(function(file){
       var url='https://raw.githubusercontent.com/'+repo+'/main/'+file;
       return fetchRaw(url).then(function(text){
         if(text)extractUrls(text,allUrls);
       });
     });
-    // Если main не сработал — пробуем master
     fileTasks.push(
       fetchRaw('https://raw.githubusercontent.com/'+repo+'/master/README.md')
       .then(function(text){if(text)extractUrls(text,allUrls)})
     );
-    
     tasks.push(Promise.all(fileTasks).then(function(){updateProgress()}));
   });
 
   Promise.all(tasks).then(function(){
-    var arr=Array.from(allUrls).slice(0,50);
+    var arr=Array.from(allUrls).slice(0,15);
     finishSearch(list,btn,arr);
   }).catch(function(){
-    var arr=Array.from(allUrls).slice(0,50);
+    var arr=Array.from(allUrls).slice(0,15);
     finishSearch(list,btn,arr);
   });
 }
