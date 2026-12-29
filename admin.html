@@ -9,14 +9,11 @@
 body{background:#000;color:#fff;min-height:100vh;padding:20px}
 h1{font-size:20px;margin-bottom:6px}
 .sub{color:rgba(255,255,255,.5);font-size:13px;margin-bottom:20px}
-
-/* Табы */
 .tabs{display:flex;gap:8px;margin-bottom:20px}
 .tab{flex:1;padding:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:10px;color:rgba(255,255,255,.7);font-size:14px;font-weight:bold;cursor:pointer;transition:all .3s;text-align:center}
 .tab.active{background:rgba(100,180,255,.2);border-color:#64b4ff;color:#64b4ff}
 .tab-content{display:none}
 .tab-content.active{display:block}
-
 .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px;margin-bottom:14px}
 .card.editing{border-color:#4ade80;background:rgba(74,222,128,.08)}
 .card.ann-active{border-color:#fbbf24;background:rgba(251,191,36,.08)}
@@ -64,13 +61,11 @@ h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
 <input type="password" id="token" placeholder="ghp_xxxxx">
 </div>
 
-<!-- ТАБЫ -->
 <div class="tabs">
 <div class="tab active" onclick="switchTab('content')">📦 Прокси и Подписки</div>
 <div class="tab" onclick="switchTab('announcements')">📢 Объявления</div>
 </div>
 
-<!-- ТАБ 1: ПРОКСИ И ПОДПИСКИ -->
 <div id="tab-content" class="tab-content active">
 <div class="card" id="proxyCard">
 <h2 id="proxyTitle">➕ Добавить Telegram Proxy</h2>
@@ -105,7 +100,6 @@ h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
 </div>
 </div>
 
-<!-- ТАБ 2: ОБЪЯВЛЕНИЯ -->
 <div id="tab-announcements" class="tab-content">
 <div class="card" id="annCard">
 <h2>➕ Новое объявление</h2>
@@ -117,8 +111,6 @@ h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
 <input type="text" id="annTitle" placeholder="🆕 Новое обновление!">
 <label>Сообщение</label>
 <textarea id="annMessage" placeholder="Добавлено 5 новых MTProto прокси..."></textarea>
-<label>Уникальный ID (меняй при каждом новом объявлении)</label>
-<input type="text" id="annId" placeholder="2026-12-29-v1">
 <button class="save" onclick="saveAnnouncement()">💾 Сохранить объявление</button>
 <button class="add" onclick="previewAnn()" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3)">👁️ Предпросмотр</button>
 <div id="annPreview" style="display:none"></div>
@@ -215,24 +207,32 @@ function save(){
   .catch(function(e){msg('Ошибка сети: '+e,0);});
 }
 
+function generateId(){
+  var now=new Date();
+  var y=now.getFullYear();
+  var m=String(now.getMonth()+1).padStart(2,'0');
+  var d=String(now.getDate()).padStart(2,'0');
+  var h=String(now.getHours()).padStart(2,'0');
+  var min=String(now.getMinutes()).padStart(2,'0');
+  return y+'-'+m+'-'+d+'-'+h+min;
+}
+
 function saveAnnouncement(){
   if(!token.value){msg('Введи GitHub Token',0);return;}
   var title=document.getElementById('annTitle').value.trim();
   var message=document.getElementById('annMessage').value.trim();
-  var id=document.getElementById('annId').value.trim()||Date.now().toString();
   var show=document.getElementById('annShow').checked;
   if(!title&&!message){msg('Заполни заголовок или сообщение',0);return;}
   
-  var ann={show:show,title:title,message:message,id:id};
+  var ann={show:show,title:title,message:message,id:generateId()};
   
-  // Проверяем, есть ли уже такое объявление (редактирование)
-  var existingIndex=data.announcements.findIndex(function(a){return a.id===id});
+  var existingIndex=data.announcements.findIndex(function(a){return a.id===ann.id});
   if(existingIndex>=0){
     data.announcements[existingIndex]=ann;
     msg('Объявление обновлено ✅',1);
   } else {
     data.announcements.push(ann);
-    msg('Объявление добавлено ✅',1);
+    msg('Объявление добавлено ✅ (ID: '+ann.id+')',1);
   }
   
   render();save();
@@ -244,7 +244,6 @@ function editAnn(i){
   document.getElementById('annShow').checked=a.show;
   document.getElementById('annTitle').value=a.title||'';
   document.getElementById('annMessage').value=a.message||'';
-  document.getElementById('annId').value=a.id||'';
   document.getElementById('annCard').scrollIntoView({behavior:'smooth',block:'center'});
 }
 
@@ -268,7 +267,6 @@ function clearAnnForm(){
   document.getElementById('annShow').checked=false;
   document.getElementById('annTitle').value='';
   document.getElementById('annMessage').value='';
-  document.getElementById('annId').value='';
   document.getElementById('annPreview').style.display='none';
 }
 
