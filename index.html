@@ -86,6 +86,7 @@
         .about-btn svg { width: 16px; height: 16px; fill: none; stroke: rgba(255,255,255,0.7); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
         .screen { display: none; width: 100%; min-height: 100vh; padding: 80px 20px 20px; position: relative; z-index: 2; }
+        .screen.active { display: block; }
         .back-btn {
             position: fixed; top: 24px; right: 24px;
             width: 40px; height: 40px; border-radius: 50%;
@@ -123,31 +124,6 @@
             margin-bottom: 20px;
         }
 
-        .filter-container {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-        .filter-btn {
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.2);
-            color: rgba(255,255,255,0.7);
-            padding: 8px 20px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        .filter-btn:hover { background: rgba(255,255,255,0.15); color: white; }
-        .filter-btn.active {
-            background: rgba(100,180,255,0.2);
-            border-color: rgba(100,180,255,0.5);
-            color: #64b4ff;
-        }
-
         .item-list { max-width: 500px; margin: 0 auto; }
         .item-card {
             background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
@@ -157,29 +133,11 @@
         }
         .item-card:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); transform: translateY(-2px); }
         .item-card.copied { background: rgba(100,255,150,0.2); border-color: rgba(100,255,150,0.5); }
-        .item-name { font-size: 16px; font-weight: bold; flex: 1; }
-        .item-right { display: flex; align-items: center; gap: 8px; }
+        .item-name { font-size: 16px; font-weight: bold; }
         .tag { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: bold; }
         .tag-mtproto { background: rgba(100,180,255,0.25); color: #64b4ff; }
         .tag-web { background: rgba(100,255,180,0.25); color: #64ffb4; }
         .tag-copy { background: rgba(74,222,128,0.25); color: #4ade80; white-space: nowrap; }
-        
-        .ping-btn {
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.2);
-            color: rgba(255,255,255,0.8);
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            white-space: nowrap;
-        }
-        .ping-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
-        .ping-btn:active { transform: scale(0.95); }
-        .ping-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
         .loading { text-align: center; padding: 40px; color: rgba(255,255,255,0.5); }
         h2 { text-align: center; margin-bottom: 20px; }
         .hint { text-align: center; color: rgba(255,255,255,0.5); margin-bottom: 16px; font-size: 13px; }
@@ -260,7 +218,6 @@
 
     <div class="app-name">Modul App</div>
 
-    <!-- Главный экран -->
     <div id="mainScreen">
         <div class="app-subtitle">
             <span class="line">Бесплатные <span class="accent">Telegram Proxy</span></span>
@@ -278,23 +235,16 @@
         </div>
     </div>
 
-    <!-- Экран прокси -->
     <div id="proxyScreen" class="screen">
         <div class="back-btn" onclick="goBack()">←</div>
         <h2>Telegram Proxy</h2>
         <button class="refresh-btn" id="refreshProxyBtn" onclick="refreshProxy()">🔄 Обновить список</button>
         <div class="last-update" id="lastUpdateProxy">Загрузка...</div>
-        <div class="filter-container">
-            <button class="filter-btn active" onclick="filterProxies('all', this)">Все</button>
-            <button class="filter-btn" onclick="filterProxies('MTProto', this)">MTProto</button>
-            <button class="filter-btn" onclick="filterProxies('WEB', this)">WEB</button>
-        </div>
         <div class="item-list" id="proxyList">
             <div class="loading">Загрузка...</div>
         </div>
     </div>
 
-    <!-- Экран подписок -->
     <div id="subscriptionScreen" class="screen">
         <div class="back-btn" onclick="goBack()">←</div>
         <h2>Subscription</h2>
@@ -306,7 +256,6 @@
         </div>
     </div>
 
-    <!-- Экран "О приложении" -->
     <div id="aboutScreen" class="screen">
         <div class="back-btn" onclick="goBack()">←</div>
         <h2>О приложении</h2>
@@ -333,7 +282,6 @@
         </div>
     </div>
 
-    <!-- Экран политики конфиденциальности -->
     <div id="privacyScreen" class="screen">
         <div class="back-btn" onclick="goBack()">←</div>
         <h2>Политика конфиденциальности</h2>
@@ -359,7 +307,6 @@
         </div>
     </div>
 
-    <!-- Footer с кнопкой "О приложении" -->
     <div class="footer" id="footer">
         <div class="about-btn" onclick="showAbout()">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
@@ -375,63 +322,105 @@
         var appData = null;
         var lastUpdateTime = null;
         var isLoading = false;
-        var currentFilter = 'all';
-
-        // === УПРАВЛЕНИЕ ЭКРАНАМИ (только через style.display) ===
-        function hideAllScreens() {
-            document.getElementById('mainScreen').style.display = 'none';
-            document.getElementById('proxyScreen').style.display = 'none';
-            document.getElementById('subscriptionScreen').style.display = 'none';
-            document.getElementById('aboutScreen').style.display = 'none';
-            document.getElementById('privacyScreen').style.display = 'none';
-            document.getElementById('footer').style.display = 'none';
-        }
-
-        function showMain() {
-            hideAllScreens();
-            document.getElementById('mainScreen').style.display = 'block';
-            document.getElementById('footer').style.display = 'flex';
-        }
 
         function showProxy() {
-            hideAllScreens();
-            document.getElementById('proxyScreen').style.display = 'block';
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('footer').style.display = 'none';
+            document.getElementById('proxyScreen').classList.add('active');
             autoRefresh('proxy');
         }
 
         function showSubscription() {
-            hideAllScreens();
-            document.getElementById('subscriptionScreen').style.display = 'block';
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('footer').style.display = 'none';
+            document.getElementById('subscriptionScreen').classList.add('active');
             autoRefresh('sub');
         }
 
         function showAbout() {
-            hideAllScreens();
-            document.getElementById('aboutScreen').style.display = 'block';
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('footer').style.display = 'none';
+            document.getElementById('aboutScreen').classList.add('active');
         }
 
         function showPrivacy() {
-            hideAllScreens();
-            document.getElementById('privacyScreen').style.display = 'block';
+            document.getElementById('aboutScreen').classList.remove('active');
+            document.getElementById('privacyScreen').classList.add('active');
         }
 
         function goBack() {
-            showMain();
+            document.getElementById('proxyScreen').classList.remove('active');
+            document.getElementById('subscriptionScreen').classList.remove('active');
+            document.getElementById('aboutScreen').classList.remove('active');
+            document.getElementById('privacyScreen').classList.remove('active');
+            document.getElementById('mainScreen').style.display = 'block';
+            document.getElementById('footer').style.display = 'flex';
         }
 
-        // === ЗАГРУЗКА ДАННЫХ ===
         function decodeBase64(str) {
-            try {
-                var binary = atob(str.replace(/\n/g, ''));
-                var bytes = new Uint8Array(binary.length);
-                for (var i = 0; i < binary.length; i++) {
-                    bytes[i] = binary.charCodeAt(i);
-                }
-                return new TextDecoder('utf-8').decode(bytes);
-            } catch(e) {
-                return str;
+            var binary = atob(str.replace(/\n/g, ''));
+            var bytes = new Uint8Array(binary.length);
+            for (var i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
             }
+            return new TextDecoder('utf-8').decode(bytes);
         }
 
         function finish(type) {
-            lastUpdateTime = new Dat
+            lastUpdateTime = new Date();
+            if (type === 'proxy') renderProxies();
+            else renderSubs();
+            updateLastUpdateText(type);
+            isLoading = false;
+        }
+
+        function handleError(type) {
+            if (appData) {
+                if (type === 'proxy') renderProxies();
+                else renderSubs();
+                updateLastUpdateText(type, true);
+            } else {
+                if (type === 'proxy') {
+                    document.getElementById('proxyList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
+                } else {
+                    document.getElementById('subscriptionList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
+                }
+            }
+            isLoading = false;
+        }
+
+        function autoRefresh(type) {
+            if (isLoading) return;
+            isLoading = true;
+
+            fetch(API_URL + '&_=' + Date.now())
+                .then(function(r){ return r.json(); })
+                .then(function(d){
+                    if (d.content) {
+                        appData = JSON.parse(decodeBase64(d.content));
+                        finish(type);
+                    } else {
+                        throw new Error('no content');
+                    }
+                })
+                .catch(function(){
+                    fetch(RAW_URL + '?t=' + Date.now())
+                        .then(function(r){ return r.json(); })
+                        .then(function(d){
+                            appData = d;
+                            finish(type);
+                        })
+                        .catch(function(){
+                            handleError(type);
+                        });
+                });
+        }
+
+        function refreshProxy() {
+            var btn = document.getElementById('refreshProxyBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Обновление...';
+            autoRefresh('proxy');
+            setTimeout(function(){
+                btn.disabled = false;
+                btn.innerHTML = '🔄 Обновить списо
