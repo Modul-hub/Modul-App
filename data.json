@@ -28,7 +28,7 @@
       "id": 5,
       "name": "MTProto #5",
       "type": "MTProto",
-      "link": "https://t.me/proxy?server=hazel.dornavolt.com&port=8443&secret=ee53ce4a3aa6e9ed665e3fe70723baced968617a656c2e646f726e61766f6c742e636f6d"
+      "link": "https://t.me/proxy?server=hazel.dornavolt.com&port=8443&secret=ee53ce4a3aa6e9ed665e3fe70723baced968617a7a656c2e646f726e61766f6c742e636f6d"
     },
     {
       "id": 6,
@@ -93,18 +93,12 @@
       "link": "https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/refs/heads/main/subscriptions/vless.txt"
     }
   ],
-  "announcement": {
-    "show": true,
-    "title": "",
-    "message": "🔥 Обновили список Telegram Proxy и Subscription! \n\nВремя подключиться \nк новому списку⚡",
-    "id": "2026-12-49-V"
-  },
   "announcements": [
     {
       "show": true,
-      "title": "",
-      "message": "✅ Обновили список Telegram Proxy \nИ Subscription! \n\nВремя подключиться к \nНовому списку🔥",
-      "id": "2026-92-55-VG"
+      "title": "🔥 Новое обновление!",
+      "message": "✅ Обновили список Telegram Proxy и Subscription! \n\nВремя подключиться к новому списку⚡",
+      "id": "2026-12-29-v1"
     }
   ]
 }
