@@ -124,7 +124,6 @@
             margin-bottom: 20px;
         }
 
-        /* Стили для кнопок фильтра */
         .filter-container {
             display: flex;
             justify-content: center;
@@ -165,8 +164,7 @@
         .tag-mtproto { background: rgba(100,180,255,0.25); color: #64b4ff; }
         .tag-web { background: rgba(100,255,180,0.25); color: #64ffb4; }
         .tag-copy { background: rgba(74,222,128,0.25); color: #4ade80; white-space: nowrap; }
-
-        /* Стили для кнопки пинга */
+        
         .ping-btn {
             background: rgba(255,255,255,0.1);
             border: 1px solid rgba(255,255,255,0.2);
@@ -229,7 +227,6 @@
         <h2>Telegram Proxy</h2>
         <button class="refresh-btn" id="refreshProxyBtn" onclick="refreshProxy()">🔄 Обновить список</button>
         <div class="last-update" id="lastUpdateProxy">Загрузка...</div>
-        <!-- Кнопки фильтра -->
         <div class="filter-container">
             <button class="filter-btn active" onclick="filterProxies('all', this)">Все</button>
             <button class="filter-btn" onclick="filterProxies('MTProto', this)">MTProto</button>
@@ -290,12 +287,16 @@
         }
 
         function decodeBase64(str) {
-            var binary = atob(str.replace(/\n/g, ''));
-            var bytes = new Uint8Array(binary.length);
-            for (var i = 0; i < binary.length; i++) {
-                bytes[i] = binary.charCodeAt(i);
+            try {
+                var binary = atob(str.replace(/\n/g, ''));
+                var bytes = new Uint8Array(binary.length);
+                for (var i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                return new TextDecoder('utf-8').decode(bytes);
+            } catch(e) {
+                return str;
             }
-            return new TextDecoder('utf-8').decode(bytes);
         }
 
         function finish(type) {
@@ -307,6 +308,7 @@
         }
 
         function handleError(type) {
+            isLoading = false;
             if (appData) {
                 if (type === 'proxy') renderProxies();
                 else renderSubs();
@@ -318,7 +320,6 @@
                     document.getElementById('subscriptionList').innerHTML = '<div class="loading">❌ Ошибка загрузки</div>';
                 }
             }
-            isLoading = false;
         }
 
         function autoRefresh(type) {
@@ -352,6 +353,7 @@
             var btn = document.getElementById('refreshProxyBtn');
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner"></span>Обновление...';
+            isLoading = false;
             autoRefresh('proxy');
             setTimeout(function(){
                 btn.disabled = false;
@@ -364,6 +366,7 @@
             var btn = document.getElementById('refreshSubBtn');
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner"></span>Обновление...';
+            isLoading = false;
             autoRefresh('sub');
             setTimeout(function(){
                 btn.disabled = false;
@@ -374,6 +377,7 @@
 
         function updateLastUpdateText(type, isError) {
             var el = document.getElementById(type === 'proxy' ? 'lastUpdateProxy' : 'lastUpdateSub');
+            if (!el) return;
             if (isError) {
                 el.innerText = '⚠️ Не удалось обновить, показаны старые данные';
                 el.style.color = 'rgba(255,200,100,0.7)';
@@ -405,9 +409,14 @@
             renderProxies();
         }
 
+        // === ОТРИСОВКА ПРОКСИ (с проверкой данных!) ===
         function renderProxies() {
+            if (!appData || !appData.telegram_proxy) {
+                document.getElementById('proxyList').innerHTML = '<div class="loading">Загрузка...</div>';
+                return;
+            }
             var html = '';
-            var list = appData.telegram_proxy || [];
+            var list = appData.telegram_proxy;
             for (var i = 0; i < list.length; i++) {
                 var p = list[i];
                 if (currentFilter !== 'all' && p.type !== currentFilter) {
@@ -454,13 +463,4 @@
                 if (ping < 100) color = '#4ade80';
                 else if (ping < 300) color = '#fbbf24';
                 else color = '#ef4444';
-                btn.innerText = '⚡' + ping;
-                btn.style.color = color;
-                btn.disabled = false;
-                setTimeout(function() {
-                    btn.innerText = originalText;
-                    btn.style.color = '';
-                }, 3000);
-            };
-            img.src = 'https://' + server + '/favicon.ico?t=' + Date.now();
-       
+                btn.innerTe
