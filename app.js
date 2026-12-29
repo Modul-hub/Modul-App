@@ -29,6 +29,7 @@ function finish(type){
   lastUpdateTime=new Date();
   if(type==='proxy')renderProxies();else renderSubs();
   updateLastUpdateText(type);isLoading=false;
+  checkAnnouncement();
 }
 function handleError(type){
   isLoading=false;
@@ -118,11 +119,22 @@ function copyLink(el,link){
 }
 function toast(text){var t=document.getElementById('toast');t.innerText=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)}
 
+// === ПРОВЕРКА ОБЪЯВЛЕНИЙ ===
 function checkAnnouncement(){
-  if(!appData||!appData.announcements)return;
-  var anns=appData.announcements.filter(function(a){return a.show});
+  if(!appData)return;
+  var anns=[];
+  // Поддержка нового формата (массив)
+  if(appData.announcements && Array.isArray(appData.announcements)){
+    anns=appData.announcements.filter(function(a){return a.show});
+  }
+  // Поддержка старого формата (одно объявление)
+  if(anns.length===0 && appData.announcement && appData.announcement.show){
+    anns=[appData.announcement];
+  }
   if(anns.length===0)return;
   var ann=anns[anns.length-1];
+  // Если нет ни заголовка, ни сообщения — не показываем
+  if(!ann.title && !ann.message)return;
   var seen=localStorage.getItem('ann_seen');
   if(seen===ann.id)return;
   document.getElementById('annTitle').innerText=ann.title||'Объявление';
