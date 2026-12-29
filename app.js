@@ -29,6 +29,7 @@ function finish(type){
   lastUpdateTime=new Date();
   if(type==='proxy')renderProxies();else renderSubs();
   updateLastUpdateText(type);isLoading=false;
+  checkAnnouncement();
 }
 function handleError(type){
   isLoading=false;
@@ -117,6 +118,21 @@ function copyLink(el,link){
   });
 }
 function toast(text){var t=document.getElementById('toast');t.innerText=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)}
+
+function checkAnnouncement(){
+  if(!appData||!appData.announcement)return;
+  var ann=appData.announcement;
+  if(!ann.show)return;
+  var seen=localStorage.getItem('ann_seen');
+  if(seen===ann.id)return;
+  document.getElementById('annTitle').innerText=ann.title||'Объявление';
+  document.getElementById('annMessage').innerText=ann.message||'';
+  document.getElementById('announcementOverlay').classList.add('show');
+  document.getElementById('annClose').onclick=function(){
+    document.getElementById('announcementOverlay').classList.remove('show');
+    localStorage.setItem('ann_seen',ann.id);
+  };
+}
 
 document.addEventListener('click',function(e){
   var t=e.target.closest('[data-action]');
