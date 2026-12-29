@@ -1,357 +1,182 @@
 <!DOCTYPE html>
-                        <html lang="en">
-                        <head>
-                            <meta charset="UTF-8">
-                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-              <style>
-                body {
-                  background-color: white; /* Ensure the iframe has a white background */
-                }
-
-                
-              </style>
-                        </head>
-                        <body>
-                            <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    <title>Modul App V1.1</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: Arial, sans-serif;
-            background: #000;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            overflow-x: hidden;
-            position: relative;
-        }
-        .bottom-glow {
-            position: fixed; bottom: 0; left: 0;
-            width: 100%; height: 50%;
-            background: linear-gradient(to top,
-                rgba(120,120,140,0.4) 0%,
-                rgba(100,100,120,0.25) 20%,
-                rgba(80,80,100,0.15) 40%,
-                rgba(60,60,80,0.08) 60%,
-                transparent 100%);
-            pointer-events: none; z-index: 0;
-            animation: glowPulse 6s ease-in-out infinite;
-        }
-        .bottom-glow-2 {
-            position: fixed; bottom: 0; left: -10%;
-            width: 120%; height: 40%;
-            background: radial-gradient(ellipse at center bottom,
-                rgba(140,140,160,0.3) 0%,
-                rgba(100,100,120,0.15) 30%,
-                transparent 70%);
-            pointer-events: none; z-index: 0;
-            animation: glowPulse2 8s ease-in-out infinite;
-        }
-        @keyframes glowPulse {
-            0%,100% { opacity: 0.7; transform: translateY(0); }
-            50% { opacity: 1; transform: translateY(-10px); }
-        }
-        @keyframes glowPulse2 {
-            0%,100% { opacity: 0.5; transform: translateX(0); }
-            50% { opacity: 0.8; transform: translateX(20px); }
-        }
-        .app-name {
-            position: fixed; top: 24px; left: 24px;
-            font-size: 18px; font-weight: bold;
-            color: rgba(255,255,255,0.85); z-index: 10;
-        }
-        .app-subtitle { text-align: center; margin-bottom: 60px; padding: 0 20px; position: relative; z-index: 2; }
-        .app-subtitle .line { display: block; font-size: 22px; font-weight: bold; color: rgba(255,255,255,0.8); margin: 10px 0; }
-        .app-subtitle .accent { color: white; }
-        .buttons-container { display: flex; flex-direction: column; gap: 30px; align-items: center; position: relative; z-index: 2; }
-        .btn {
-            width: 280px; height: 80px; border-radius: 40px;
-            background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3);
-            display: flex; align-items: center; justify-content: center; gap: 14px;
-            font-size: 18px; font-weight: bold; color: white;
-            cursor: pointer; transition: all 0.3s; backdrop-filter: blur(10px);
-        }
-        .btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
-        .btn:active { transform: scale(0.95); }
-        .btn svg { width: 26px; height: 26px; fill: none; stroke: rgba(255,255,255,0.85); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
-        .footer {
-            position: fixed; bottom: 28px; left: 0; width: 100%;
-            display: flex; justify-content: center; z-index: 2;
-        }
-        .about-btn {
-            color: rgba(255,255,255,0.6); font-size: 13px; font-weight: bold;
-            border: 1px solid rgba(255,255,255,0.15); border-radius: 20px;
-            padding: 10px 20px; cursor: pointer; transition: all 0.3s;
-            background: rgba(255,255,255,0.05); backdrop-filter: blur(10px);
-            display: flex; align-items: center; gap: 8px;
-            text-decoration: none;
-        }
-        .about-btn:hover { color: white; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.1); transform: scale(1.03); }
-        .about-btn svg { width: 16px; height: 16px; fill: none; stroke: rgba(255,255,255,0.7); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-        .screen { display: none; width: 100%; min-height: 100vh; padding: 80px 20px 20px; position: relative; z-index: 2; }
-        .screen.active { display: block; }
-        .back-btn {
-            position: fixed; top: 24px; right: 24px;
-            width: 40px; height: 40px; border-radius: 50%;
-            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3);
-            color: white; font-size: 20px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; z-index: 10; backdrop-filter: blur(10px);
-        }
-        .back-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
-        .refresh-btn {
-            display: block; margin: 0 auto 8px;
-            background: rgba(100,180,255,0.15); color: #64b4ff;
-            border: 1px solid rgba(100,180,255,0.4);
-            border-radius: 20px; padding: 10px 22px;
-            font-size: 14px; font-weight: bold; cursor: pointer;
-            transition: all 0.3s;
-        }
-        .refresh-btn:hover { background: rgba(100,180,255,0.25); transform: scale(1.03); }
-        .refresh-btn:active { transform: scale(0.97); }
-        .refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-        .refresh-btn .spinner {
-            display: inline-block; width: 14px; height: 14px;
-            border: 2px solid rgba(100,180,255,0.3);
-            border-top-color: #64b4ff;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            vertical-align: middle; margin-right: 6px;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .last-update { text-align: center; font-size: 12px; color: rgba(255,255,255,0.4); margin-bottom: 20px; }
-        .filter-container { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-        .filter-btn {
-            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
-            color: rgba(255,255,255,0.7); padding: 8px 20px; border-radius: 20px;
-            font-size: 13px; font-weight: bold; cursor: pointer; transition: all 0.3s;
-        }
-        .filter-btn:hover { background: rgba(255,255,255,0.15); color: white; }
-        .filter-btn.active { background: rgba(100,180,255,0.2); border-color: rgba(100,180,255,0.5); color: #64b4ff; }
-        .item-list { max-width: 500px; margin: 0 auto; }
-        .item-card {
-            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 12px; padding: 16px; margin-bottom: 12px; cursor: pointer;
-            display: flex; justify-content: space-between; align-items: center;
-            transition: all 0.3s; backdrop-filter: blur(10px);
-        }
-        .item-card:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); transform: translateY(-2px); }
-        .item-card.copied { background: rgba(100,255,150,0.2); border-color: rgba(100,255,150,0.5); }
-        .item-name { font-size: 16px; font-weight: bold; flex: 1; }
-        .item-right { display: flex; align-items: center; gap: 8px; }
-        .tag { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: bold; }
-        .tag-mtproto { background: rgba(100,180,255,0.25); color: #64b4ff; }
-        .tag-web { background: rgba(100,255,180,0.25); color: #64ffb4; }
-        .tag-copy { background: rgba(74,222,128,0.25); color: #4ade80; white-space: nowrap; }
-        .ping-btn {
-            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
-            color: rgba(255,255,255,0.8); padding: 4px 10px; border-radius: 12px;
-            font-size: 11px; font-weight: bold; cursor: pointer; transition: all 0.3s;
-            white-space: nowrap; min-width: 55px; text-align: center;
-        }
-        .ping-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
-        .ping-btn:active { transform: scale(0.95); }
-        .ping-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-        .loading { text-align: center; padding: 40px; color: rgba(255,255,255,0.5); }
-        h2 { text-align: center; margin-bottom: 20px; }
-        .hint { text-align: center; color: rgba(255,255,255,0.5); margin-bottom: 16px; font-size: 13px; }
-        .toast {
-            position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
-            background: rgba(100,255,150,0.95); color: #000;
-            padding: 12px 24px; border-radius: 24px; font-size: 14px; font-weight: bold;
-            opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100; white-space: nowrap;
-        }
-        .toast.show { opacity: 1; }
-        .about-content { max-width: 500px; margin: 0 auto; text-align: center; padding: 20px; }
-        .about-logo {
-            width: 100px; height: 100px; border-radius: 24px;
-            background: linear-gradient(135deg, rgba(100,180,255,0.3), rgba(100,255,180,0.3));
-            border: 2px solid rgba(100,180,255,0.5);
-            display: flex; align-items: center; justify-content: center;
-            margin: 0 auto 20px; font-size: 48px;
-        }
-        .about-title { font-size: 28px; font-weight: bold; margin-bottom: 8px; }
-        .about-version { font-size: 14px; color: rgba(255,255,255,0.5); margin-bottom: 30px; }
-        .about-links { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
-        .about-link {
-            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 14px;
-            cursor: pointer; transition: all 0.3s; text-decoration: none; color: white;
-        }
-        .about-link:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); transform: translateY(-2px); }
-        .about-link svg { width: 24px; height: 24px; fill: none; stroke: rgba(255,255,255,0.85); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
-        .about-link-text { flex: 1; text-align: left; }
-        .about-link-title { font-size: 16px; font-weight: bold; margin-bottom: 4px; }
-        .about-link-desc { font-size: 12px; color: rgba(255,255,255,0.5); }
-        .privacy-content { max-width: 650px; margin: 0 auto; padding: 20px 20px 60px; line-height: 1.7; font-size: 14px; color: rgba(255,255,255,0.85); }
-        .privacy-content h3 { color: white; margin: 24px 0 12px; font-size: 16px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .privacy-content h4 { color: rgba(255,255,255,0.9); margin: 16px 0 8px; font-size: 14px; }
-        .privacy-content p { margin-bottom: 12px; }
-        .privacy-content ul { margin-left: 20px; margin-bottom: 12px; }
-        .privacy-content li { margin-bottom: 6px; }
-        .privacy-content strong { color: white; }
-        .privacy-content a { color: #64b4ff; text-decoration: none; }
-        .privacy-content a:hover { text-decoration: underline; }
-        @media (max-width: 400px) {
-            .btn { width: 240px; height: 72px; font-size: 16px; }
-            .app-subtitle .line { font-size: 19px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Modul App V1.1</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#000;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;overflow-x:hidden;position:relative}
+.bottom-glow{position:fixed;bottom:0;left:0;width:100%;height:50%;background:linear-gradient(to top,rgba(120,120,140,0.4) 0%,rgba(100,100,120,0.25) 20%,rgba(80,80,100,0.15) 40%,rgba(60,60,80,0.08) 60%,transparent 100%);pointer-events:none;z-index:0;animation:glowPulse 6s ease-in-out infinite}
+.bottom-glow-2{position:fixed;bottom:0;left:-10%;width:120%;height:40%;background:radial-gradient(ellipse at center bottom,rgba(140,140,160,0.3) 0%,rgba(100,100,120,0.15) 30%,transparent 70%);pointer-events:none;z-index:0;animation:glowPulse2 8s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{opacity:0.7;transform:translateY(0)}50%{opacity:1;transform:translateY(-10px)}}
+@keyframes glowPulse2{0%,100%{opacity:0.5;transform:translateX(0)}50%{opacity:0.8;transform:translateX(20px)}}
+.app-name{position:fixed;top:24px;left:24px;font-size:18px;font-weight:bold;color:rgba(255,255,255,0.85);z-index:10}
+.app-subtitle{text-align:center;margin-bottom:60px;padding:0 20px;position:relative;z-index:2}
+.app-subtitle .line{display:block;font-size:22px;font-weight:bold;color:rgba(255,255,255,0.8);margin:10px 0}
+.app-subtitle .accent{color:white}
+.buttons-container{display:flex;flex-direction:column;gap:30px;align-items:center;position:relative;z-index:2}
+.btn{width:280px;height:80px;border-radius:40px;background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;gap:14px;font-size:18px;font-weight:bold;color:white;cursor:pointer;transition:all 0.3s;backdrop-filter:blur(10px)}
+.btn:hover{background:rgba(255,255,255,0.2);transform:scale(1.05)}
+.btn:active{transform:scale(0.95)}
+.btn svg{width:26px;height:26px;fill:none;stroke:rgba(255,255,255,0.85);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.footer{position:fixed;bottom:28px;left:0;width:100%;display:flex;justify-content:center;z-index:2}
+.about-btn{color:rgba(255,255,255,0.6);font-size:13px;font-weight:bold;border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:10px 20px;cursor:pointer;transition:all 0.3s;background:rgba(255,255,255,0.05);backdrop-filter:blur(10px);display:flex;align-items:center;gap:8px;text-decoration:none}
+.about-btn:hover{color:white;border-color:rgba(255,255,255,0.4);background:rgba(255,255,255,0.1);transform:scale(1.03)}
+.about-btn svg{width:16px;height:16px;fill:none;stroke:rgba(255,255,255,0.7);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.screen{display:none;width:100%;min-height:100vh;padding:80px 20px 20px;position:relative;z-index:2}
+.screen.active{display:block}
+.back-btn{position:fixed;top:24px;right:24px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.3);color:white;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;backdrop-filter:blur(10px)}
+.back-btn:hover{background:rgba(255,255,255,0.2);transform:scale(1.1)}
+.refresh-btn{display:block;margin:0 auto 8px;background:rgba(100,180,255,0.15);color:#64b4ff;border:1px solid rgba(100,180,255,0.4);border-radius:20px;padding:10px 22px;font-size:14px;font-weight:bold;cursor:pointer;transition:all 0.3s}
+.refresh-btn:hover{background:rgba(100,180,255,0.25);transform:scale(1.03)}
+.refresh-btn:disabled{opacity:0.5;cursor:not-allowed}
+.refresh-btn .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(100,180,255,0.3);border-top-color:#64b4ff;border-radius:50%;animation:spin 0.8s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.last-update{text-align:center;font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:20px}
+.filter-container{display:flex;justify-content:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.filter-btn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.7);padding:8px 20px;border-radius:20px;font-size:13px;font-weight:bold;cursor:pointer;transition:all 0.3s}
+.filter-btn:hover{background:rgba(255,255,255,0.15);color:white}
+.filter-btn.active{background:rgba(100,180,255,0.2);border-color:rgba(100,180,255,0.5);color:#64b4ff}
+.item-list{max-width:500px;margin:0 auto}
+.item-card{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:16px;margin-bottom:12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all 0.3s;backdrop-filter:blur(10px)}
+.item-card:hover{background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.25);transform:translateY(-2px)}
+.item-card.copied{background:rgba(100,255,150,0.2);border-color:rgba(100,255,150,0.5)}
+.item-name{font-size:16px;font-weight:bold;flex:1}
+.item-right{display:flex;align-items:center;gap:8px}
+.tag{display:inline-block;padding:4px 12px;border-radius:12px;font-size:11px;font-weight:bold}
+.tag-mtproto{background:rgba(100,180,255,0.25);color:#64b4ff}
+.tag-web{background:rgba(100,255,180,0.25);color:#64ffb4}
+.tag-copy{background:rgba(74,222,128,0.25);color:#4ade80;white-space:nowrap}
+.ping-btn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.8);padding:4px 10px;border-radius:12px;font-size:11px;font-weight:bold;cursor:pointer;transition:all 0.3s;white-space:nowrap;min-width:55px;text-align:center}
+.ping-btn:hover{background:rgba(255,255,255,0.2);transform:scale(1.05)}
+.ping-btn:disabled{opacity:0.6;cursor:not-allowed}
+.loading{text-align:center;padding:40px;color:rgba(255,255,255,0.5)}
+h2{text-align:center;margin-bottom:20px}
+.hint{text-align:center;color:rgba(255,255,255,0.5);margin-bottom:16px;font-size:13px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(100,255,150,0.95);color:#000;padding:12px 24px;border-radius:24px;font-size:14px;font-weight:bold;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:100;white-space:nowrap}
+.toast.show{opacity:1}
+.about-content{max-width:500px;margin:0 auto;text-align:center;padding:20px}
+.about-logo{width:100px;height:100px;border-radius:24px;background:linear-gradient(135deg,rgba(100,180,255,0.3),rgba(100,255,180,0.3));border:2px solid rgba(100,180,255,0.5);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:48px}
+.about-title{font-size:28px;font-weight:bold;margin-bottom:8px}
+.about-version{font-size:14px;color:rgba(255,255,255,0.5);margin-bottom:30px}
+.about-links{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.about-link{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all 0.3s;text-decoration:none;color:white}
+.about-link:hover{background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.25);transform:translateY(-2px)}
+.about-link svg{width:24px;height:24px;fill:none;stroke:rgba(255,255,255,0.85);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.about-link-text{flex:1;text-align:left}
+.about-link-title{font-size:16px;font-weight:bold;margin-bottom:4px}
+.about-link-desc{font-size:12px;color:rgba(255,255,255,0.5)}
+.privacy-content{max-width:650px;margin:0 auto;padding:20px 20px 60px;line-height:1.7;font-size:14px;color:rgba(255,255,255,0.85)}
+.privacy-content h3{color:white;margin:24px 0 12px;font-size:16px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.1)}
+.privacy-content p{margin-bottom:12px}
+.privacy-content ul{margin-left:20px;margin-bottom:12px}
+.privacy-content li{margin-bottom:6px}
+.privacy-content strong{color:white}
+.privacy-content a{color:#64b4ff;text-decoration:none}
+@media(max-width:400px){.btn{width:240px;height:72px;font-size:16px}.app-subtitle .line{font-size:19px}}
+</style>
 </head>
 <body>
-    <div class="bottom-glow"></div>
-    <div class="bottom-glow-2"></div>
-    <div class="app-name">Modul App</div>
-
-    <div id="mainScreen">
-        <div class="app-subtitle">
-            <span class="line">Бесплатные <span class="accent">Telegram Proxy</span></span>
-            <span class="line">и <span class="accent">Subscription</span></span>
-        </div>
-        <div class="buttons-container">
-            <div class="btn" onclick="showProxy()">
-                <svg viewBox="0 0 24 24"><path d="M21.5 4.5L2.5 12.5l6 2 2 6 11-16z"/><path d="M8.5 14.5L12 20.5"/></svg>
-                Telegram Proxy
-            </div>
-            <div class="btn" onclick="showSubscription()">
-                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10"/><path d="M7 12h6"/><path d="M7 16h4"/></svg>
-                Subscription
-            </div>
-        </div>
-    </div>
-
-    <div id="proxyScreen" class="screen">
-        <div class="back-btn" onclick="goBack()">←</div>
-        <h2>Telegram Proxy</h2>
-        <button class="refresh-btn" id="refreshProxyBtn" onclick="refreshProxy()">🔄 Обновить список</button>
-        <div class="last-update" id="lastUpdateProxy">Загрузка...</div>
-        <div class="filter-container">
-            <button class="filter-btn active" onclick="filterProxies('all', this)">Все</button>
-            <button class="filter-btn" onclick="filterProxies('MTProto', this)">MTProto</button>
-            <button class="filter-btn" onclick="filterProxies('WEB', this)">WEB</button>
-        </div>
-        <div class="item-list" id="proxyList">
-            <div class="loading">Загрузка...</div>
-        </div>
-    </div>
-
-    <div id="subscriptionScreen" class="screen">
-        <div class="back-btn" onclick="goBack()">←</div>
-        <h2>Subscription</h2>
-        <p class="hint">Нажми на карточку — ссылка скопируется в буфер обмена</p>
-        <button class="refresh-btn" id="refreshSubBtn" onclick="refreshSub()">🔄 Обновить список</button>
-        <div class="last-update" id="lastUpdateSub">Загрузка...</div>
-        <div class="item-list" id="subscriptionList">
-            <div class="loading">Загрузка...</div>
-        </div>
-    </div>
-
-    <div id="aboutScreen" class="screen">
-        <div class="back-btn" onclick="goBack()">←</div>
-        <h2>О приложении</h2>
-        <div class="about-content">
-            <div class="about-logo">📱</div>
-            <div class="about-title">Modul App</div>
-            <div class="about-version">Версия 1.1</div>
-            <div class="about-links">
-                <a class="about-link" href="tg://resolve?domain=ModulAP">
-                    <svg viewBox="0 0 24 24"><path d="M21.5 4.5L2.5 12.5l6 2 2 6 11-16z"/></svg>
-                    <div class="about-link-text">
-                        <div class="about-link-title">Telegram канал</div>
-                        <div class="about-link-desc">@ModulAP — новости и обновления</div>
-                    </div>
-                </a>
-                <div class="about-link" onclick="showPrivacy()">
-                    <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                    <div class="about-link-text">
-                        <div class="about-link-title">Политика конфиденциальности</div>
-                        <div class="about-link-desc">Как мы работаем с данными</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="privacyScreen" class="screen">
-        <div class="back-btn" onclick="goBack()">←</div>
-        <h2>Политика конфиденциальности</h2>
-        <div class="privacy-content">
-            <p><strong>Дата вступления в силу:</strong> 29 декабря 2026 г.<br><strong>Последнее обновление:</strong> 29 декабря 2026 г.</p>
-            <h3>1. Общие положения</h3>
-            <p>1.1. Настоящая Политика конфиденциальности описывает, как разработчики приложения <strong>Modul App</strong> собирают, используют, хранят и защищают информацию.</p>
-            <p>1.2. Приложение доступно на платформе Android и через веб-версию. Политика применяется ко всем версиям.</p>
-            <p>1.3. Используя Приложение, вы подтверждаете согласие с условиями Политики.</p>
-            <p>1.4. Политика составлена в соответствии с ФЗ № 152-ФЗ «О персональных данных», GDPR, а также правилами Google Play и RuStore.</p>
-            <h3>2. Какие данные собираются</h3>
-            <p>Приложение <strong>НЕ собирает персональные данные</strong>. Мы не запрашиваем имя, email, телефон, геолокацию, контакты, фото, историю браузера, платёжную информацию или любые другие личные данные.</p>
-            <p>Приложение <strong>НЕ требует</strong> регистрации или создания аккаунта.</p>
-            <h3>3. Техническая информация</h3>
-            <p>Для работы могут обрабатываться: IP-адрес (серверами GitHub и Telegram), тип устройства, версия приложения. Разработчики не имеют доступа к этим данным.</p>
-            <h3>4. Хранение данных</h3>
-            <p>Приложение использует локальное хранилище только для кэширования списка прокси. Данные не передаются разработчикам.</p>
-            <h3>5. Передача третьим лицам</h3>
-            <p>Мы не передаём, не продаём и не обмениваемся информацией с третьими лицами. Приложение не содержит рекламных SDK, аналитики и трекеров.</p>
-            <h3>6. Cookies</h3>
-            <p>Приложение не использует cookies, пиксели и веб-маяки.</p>
-            <h3>7. Безопасность</h3>
-            <p>Исходный код открыт. Приложение не содержит вредоносного кода и не запрашивает избыточных разрешений.</p>
-            <h3>8. Несовершеннолетние</h3>
-            <p>Приложение не предназначено для лиц младше 14 лет без согласия родителей.</p>
-            <h3>9. Контакты</h3>
-            <p>По всем вопросам: <a href="tg://resolve?domain=ModulAP">@ModulAP</a></p>
-            <p style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.2); font-size: 13px; color: rgba(255,255,255,0.6);">
-                <strong>Используя Приложение, вы соглашаетесь с данной политикой.</strong><br><br>
-                © 2026 Modul App. Все права защищены.
-            </p>
-        </div>
-    </div>
-
-    <div class="footer" id="footer">
-        <div class="about-btn" onclick="showAbout()">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-            О приложении
-        </div>
-    </div>
-
-    <div class="toast" id="toast">✅ Ссылка скопирована!</div>
-
-    <script>
-        var API_URL = 'https://api.github.com/repos/Modul-hub/Modul-App/contents/data.json?ref=main';
-        var RAW_URL = 'https://raw.githubusercontent.com/Modul-hub/Modul-App/main/data.json';
-        var appData = null;
-        var lastUpdateTime = null;
-        var isLoading = false;
-        var currentFilter = 'all';
-
-        function showProxy() {
-            document.getElementById('mainScreen').style.display = 'none';
-            document.getElementById('footer').style.display = 'none';
-            document.getElementById('proxyScreen').classList.add('active');
-            autoRefresh('proxy');
-        }
-        function showSubscription() {
-            document.getElementById('mainScreen').style.display = 'none';
-            document.getElementById('footer').style.display = 'none';
-            document.getElementById('subscriptionScreen').classList.add('active');
-            autoRefresh('sub');
-        }
-        function showAbout() {
-            document.getElementById('mainScreen').style.display = 'none';
-            document.getElementById('footer').style.display = 'none';
-            document.getElementById('aboutScreen').classList.add('active');
-        }
-        function showPrivacy() {
-            document.getElementById('aboutScreen').classList.remove('active');
-            document.getElementById('privacyScreen').classList.add('active');
-        }
-        function goBack() {
-            docume
+<div class="bottom-glow"></div>
+<div class="bottom-glow-2"></div>
+<div class="app-name">Modul App</div>
+<div id="mainScreen">
+<div class="app-subtitle">
+<span class="line">Бесплатные <span class="accent">Telegram Proxy</span></span>
+<span class="line">и <span class="accent">Subscription</span></span>
+</div>
+<div class="buttons-container">
+<div class="btn" onclick="showProxy()"><svg viewBox="0 0 24 24"><path d="M21.5 4.5L2.5 12.5l6 2 2 6 11-16z"/><path d="M8.5 14.5L12 20.5"/></svg>Telegram Proxy</div>
+<div class="btn" onclick="showSubscription()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10"/><path d="M7 12h6"/><path d="M7 16h4"/></svg>Subscription</div>
+</div>
+</div>
+<div id="proxyScreen" class="screen">
+<div class="back-btn" onclick="goBack()">←</div>
+<h2>Telegram Proxy</h2>
+<button class="refresh-btn" id="refreshProxyBtn" onclick="refreshProxy()">🔄 Обновить список</button>
+<div class="last-update" id="lastUpdateProxy">Загрузка...</div>
+<div class="filter-container">
+<button class="filter-btn active" onclick="filterProxies('all',this)">Все</button>
+<button class="filter-btn" onclick="filterProxies('MTProto',this)">MTProto</button>
+<button class="filter-btn" onclick="filterProxies('WEB',this)">WEB</button>
+</div>
+<div class="item-list" id="proxyList"><div class="loading">Загрузка...</div></div>
+</div>
+<div id="subscriptionScreen" class="screen">
+<div class="back-btn" onclick="goBack()">←</div>
+<h2>Subscription</h2>
+<p class="hint">Нажми на карточку — ссылка скопируется в буфер обмена</p>
+<button class="refresh-btn" id="refreshSubBtn" onclick="refreshSub()">🔄 Обновить список</button>
+<div class="last-update" id="lastUpdateSub">Загрузка...</div>
+<div class="item-list" id="subscriptionList"><div class="loading">Загрузка...</div></div>
+</div>
+<div id="aboutScreen" class="screen">
+<div class="back-btn" onclick="goBack()">←</div>
+<h2>О приложении</h2>
+<div class="about-content">
+<div class="about-logo">📱</div>
+<div class="about-title">Modul App</div>
+<div class="about-version">Версия 1.1</div>
+<div class="about-links">
+<a class="about-link" href="tg://resolve?domain=ModulAP"><svg viewBox="0 0 24 24"><path d="M21.5 4.5L2.5 12.5l6 2 2 6 11-16z"/></svg><div class="about-link-text"><div class="about-link-title">Telegram канал</div><div class="about-link-desc">@ModulAP — новости и обновления</div></div></a>
+<div class="about-link" onclick="showPrivacy()"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><div class="about-link-text"><div class="about-link-title">Политика конфиденциальности</div><div class="about-link-desc">Как мы работаем с данными</div></div></div>
+</div>
+</div>
+</div>
+<div id="privacyScreen" class="screen">
+<div class="back-btn" onclick="goBack()">←</div>
+<h2>Политика конфиденциальности</h2>
+<div class="privacy-content">
+<p><strong>Дата вступления в силу:</strong> 29 декабря 2026 г.</p>
+<h3>1. Общие положения</h3>
+<p>1.1. Настоящая Политика конфиденциальности описывает, как разработчики приложения <strong>Modul App</strong> собирают, используют, хранят и защищают информацию.</p>
+<p>1.2. Приложение доступно на платформе Android и через веб-версию.</p>
+<p>1.3. Используя Приложение, вы подтверждаете согласие с условиями Политики.</p>
+<p>1.4. Политика составлена в соответствии с ФЗ № 152-ФЗ «О персональных данных», GDPR, а также правилами Google Play и RuStore.</p>
+<h3>2. Какие данные собираются</h3>
+<p>Приложение <strong>НЕ собирает персональные данные</strong>. Мы не запрашиваем имя, email, телефон, геолокацию, контакты, фото, историю браузера, платёжную информацию или любые другие личные данные.</p>
+<p>Приложение <strong>НЕ требует</strong> регистрации или создания аккаунта.</p>
+<h3>3. Техническая информация</h3>
+<p>Для работы могут обрабатываться: IP-адрес (серверами GitHub и Telegram), тип устройства, версия приложения. Разработчики не имеют доступа к этим данным.</p>
+<h3>4. Хранение данных</h3>
+<p>Приложение использует локальное хранилище только для кэширования списка прокси. Данные не передаются разработчикам.</p>
+<h3>5. Передача третьим лицам</h3>
+<p>Мы не передаём, не продаём и не обмениваемся информацией с третьими лицами. Приложение не содержит рекламных SDK, аналитики и трекеров.</p>
+<h3>6. Cookies</h3>
+<p>Приложение не использует cookies, пиксели и веб-маяки.</p>
+<h3>7. Безопасность</h3>
+<p>Исходный код открыт. Приложение не содержит вредоносного кода и не запрашивает избыточных разрешений.</p>
+<h3>8. Несовершеннолетние</h3>
+<p>Приложение не предназначено для лиц младше 14 лет без согласия родителей.</p>
+<h3>9. Контакты</h3>
+<p>По всем вопросам: <a href="tg://resolve?domain=ModulAP">@ModulAP</a></p>
+<p style="margin-top:30px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.2);font-size:13px;color:rgba(255,255,255,0.6)"><strong>Используя Приложение, вы соглашаетесь с данной политикой.</strong><br><br>© 2026 Modul App. Все права защищены.</p>
+</div>
+</div>
+<div class="footer" id="footer">
+<div class="about-btn" onclick="showAbout()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>О приложении</div>
+</div>
+<div class="toast" id="toast">✅ Ссылка скопирована!</div>
+<script>
+var API_URL='https://api.github.com/repos/Modul-hub/Modul-App/contents/data.json?ref=main';
+var RAW_URL='https://raw.githubusercontent.com/Modul-hub/Modul-App/main/data.json';
+var appData=null,lastUpdateTime=null,isLoading=false,currentFilter='all';
+function showProxy(){document.getElementById('mainScreen').style.display='none';document.getElementById('footer').style.display='none';document.getElementById('proxyScreen').classList.add('active');autoRefresh('proxy')}
+function showSubscription(){document.getElementById('mainScreen').style.display='none';document.getElementById('footer').style.display='none';document.getElementById('subscriptionScreen').classList.add('active');autoRefresh('sub')}
+function showAbout(){document.getElementById('mainScreen').style.display='none';document.getElementById('footer').style.display='none';document.getElementById('aboutScreen').classList.add('active')}
+function showPrivacy(){document.getElementById('aboutScreen').classList.remove('active');document.getElementById('privacyScreen').classList.add('active')}
+function goBack(){document.getElementById('proxyScreen').classList.remove('active');document.getElementById('subscriptionScreen').classList.remove('active');document.getElementById('aboutScreen').classList.remove('active');document.getElementById('privacyScreen').classList.remove('active');document.getElementById('mainScreen').style.display='block';document.getElementById('footer').style.display='flex'}
+function decodeBase64(str){try{var binary=atob(str.replace(/\n/g,''));var bytes=new Uint8Array(binary.length);for(var i=0;i<binary.length;i++){bytes[i]=binary.charCodeAt(i)}return new TextDecoder('utf-8').decode(bytes)}catch(e){return str}}
+function finish(type){lastUpdateTime=new Date();if(type==='proxy')renderProxies();else renderSubs();updateLastUpdateText(type);isLoading=false}
+function handleError(type){isLoading=false;if(appData){if(type==='proxy')renderProxies();else renderSubs();updateLastUpdateText(type,true)}else{if(type==='proxy')document.getElementById('proxyList').innerHTML='<div class="loading">❌ Ошибка загрузки</div>';else document.getElementById('subscriptionList').innerHTML='<div class="loading">❌ Ошибка загрузки</div>'}}
+function autoRefresh(type){if(isLoading)return;isLoading=true;fetch(API_URL+'&='+Date.now()).then(function(r){return r.json()}).then(function(d){if(d.content){appData=JSON.parse(decodeBase64(d.content));finish(type)}else{throw new Error('no content')}}).catch(function(){fetch(RAW_URL+'?t='+Date.now()).then(function(r){return r.json()}).then(function(d){appData=d;finish(type)}).catch(function(){handleError(type)})})}
+function refreshProxy(){var btn=document.getElementById('refreshProxyBtn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Обновление...';isLoading=false;autoRefresh('proxy');setTimeout(function(){btn.disabled=false;btn.innerHTML='🔄 Обновить список';toast('✅ Список обновлён')},1500)}
+function refreshSub(){var btn=document.getElementById('refreshSubBtn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Обновление...';isLoading=false;autoRefresh('sub');setTimeout(function(){btn.disabled=false;btn.innerHTML='🔄 Обновить список';toast('✅ Список обновлён')},1500)}
+function updateLastUpdateText(type,isError){var el=document.getElementById(type==='proxy'?'lastUpdateProxy':'lastUpdateSub');if(!el)return;if(isError){el.innerText='⚠️ Не удалось обновить, показаны старые данные';el.style.color='rgba(255,200,100,0.7)';return}if(!lastUpdateTime){el.innerText='';return}var diff=Math.floor((new Date()-lastUpdateTime)/1000);var text='';if(diff<5)text='Обновлено: только что';else if(diff<60)text='Обновлено: '+diff+' сек назад';else if(diff<3600)text='Обновлено: '+Math.floor(diff/60)+' мин назад';else text='Обновлено: '+Math.floor(diff/3600)+' ч назад';el.innerText=text;el.style.color='rgba(255,255,255,0.4)'}
+function filterProxies(type,btn){currentFilter=type;var buttons=document.querySelectorAll('.filter-btn');for(var i=0;i<buttons.length;i++)buttons[i].classList.remove('active');if(btn)btn.classList.add('active');renderProxies()}
+function renderProxies(){if(!appData||!appData.telegram_proxy){document.getElementById('proxyList').innerHTML='<div class="loading">Загрузка...</div>';return}var html='';var list=appData.telegram_proxy;for(var i=0;i<list.length;i++){var p=list[i];if(currentFilter!=='all'&&p.type!==currentFilter)continue;var cls=p.type==='MTProto'?'tag-mtproto':'tag-web';html+='<div class="item-card" onclick="openLink(this,\''+p.link+'\')"><div class="item-name">'+p.name+'</div><div class="item-right"><span class="tag '+cls+'">'+p.type+'</span><button class="ping-btn" onclick="testPing(event,this,\''+p.link+'\')">⚡</button></div></div>'}document.getElementById('proxyList').innerHTML=html||'<div class="loading">Пусто</div>'}
+function testPing(event,btn,link){event.stopPropagation();var server=extractServer(link);if(!server){toast('❌ Не удалось определить сервер');return}var originalText=btn.innerText;btn.innerText='⏳';btn.disabled=true;btn.style.color='';var pings=[];var attempts=3;var current=0;var finished=false;var timeout=setTimeout(function(){if(!finished){finished=true;if(pings.length>0){showResult(Math.min.apply(null,pings),btn)}else{btn.innerText='∞ мс';btn.style.color='#ef4444';btn.disabled=false}}},8000);function doPing(){if(finished||current>=attempts){if(!finished&&pings.length>0){finished=true;clearTimeout(timeout);showResult(Math.min.apply(null,pings),btn)}return}var start=performance.now();var img=new Image();var url='https://'+server+'/favicon.ico?'+Date.now()+'_'+current;img.onload=img.onerror=function(){if(finished)return;var ping=Math.max(1,Math.round(performance.now()-start));pings.push(ping);current++;setTimeout(doPing,200)};setTimeout(function(){if(!img.complete&&!finished){img.src='';current++;setTimeout(doPing,100)}},3000);img.src=url}function showResult(ping,button){var color;if(ping<80)color='#4ade80';else if(ping<150)color='#84cc16';else if(ping<250)color='#fbbf24';else if(ping<400)color='#f97316';else color='#ef4444';button.innerText=ping+' мс';button.style.color=color;button.disabled=false}doPing()}
+function extractServer(link){try{return new URL(link).searchParams.get('server')}catch(e){return null}}
+function renderSubs(){if(!appData||!appData.subscriptions){document.getElementById('subscriptionList').innerHTML='<div class="loading">Загрузка...</div>';return}var html='';var list=appData.subscriptions;for(var i=0;i<list.length;i++){var s=list[
