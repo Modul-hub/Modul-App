@@ -26,8 +26,30 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Create capacitor config
+        run: |
+          cat > capacitor.config.json << 'EOF'
+          {
+            "appId": "com.modul.app",
+            "appName": "Modul App",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            },
+            "android": {
+              "allowMixedContent": true,
+              "webContentsDebuggingEnabled": true
+            }
+          }
+          EOF
+
       - name: Prepare web assets
-        run: mkdir -p www && cp index.html data.json www/
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          cp data.json www/data.json
+          echo "Files copied to www/"
+          ls -la www/
 
       - name: Install dependencies
         run: npm install
