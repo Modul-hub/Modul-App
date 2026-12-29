@@ -40,7 +40,7 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html data.json app.js www/
+          cp index.html data.json app.js admin.html www/
           if [ -f logo.png ]; then cp logo.png www/; echo "logo.png скопирован"; else echo "logo.png НЕ НАЙДЕН"; fi
           echo "=== ФАЙЛЫ В WWW ==="
           ls -la www/
