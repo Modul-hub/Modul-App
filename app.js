@@ -21,7 +21,7 @@ function copyLink(el,link){navigator.clipboard.writeText(link).then(function(){e
 function toast(text){var t=document.getElementById('toast');t.innerText=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)}
 function checkAnnouncement(){if(!appData)return;var anns=[];if(appData.announcements&&Array.isArray(appData.announcements))anns=appData.announcements.filter(function(a){return a.show});if(anns.length===0&&appData.announcement&&appData.announcement.show)anns=[appData.announcement];if(anns.length===0)return;var ann=anns[anns.length-1];if(!ann.title&&!ann.message)return;var seen=localStorage.getItem('ann_seen');if(seen===ann.id)return;document.getElementById('annTitle').innerText=ann.title||'Объявление';document.getElementById('annMessage').innerText=ann.message||'';document.getElementById('announcementOverlay').classList.add('show');document.getElementById('annClose').onclick=function(){document.getElementById('announcementOverlay').classList.remove('show');localStorage.setItem('ann_seen',ann.id)}}
 
-// === ПОИСК ПОДПИСОК НА GITHUB (С ТОКЕНОМ — 5000 ЗАПРОСОВ/ЧАС) ===
+// === ПОИСК ПОДПИСОК НА GITHUB (С ДИАГНОСТИКОЙ) ===
 
 var KNOWN_REPOS=[
   'PeiYingh/Clash-V2ray-Trojan-Vmess-SS',
@@ -91,63 +91,74 @@ function extractUrls(text,set){
   if(b64){b64.slice(0,50).forEach(function(s){try{extractUrls(atob(s),set)}catch(e){}});}
 }
 
-function fetchWithToken(url){
-  return fetch(url,{headers:GITHUB_HEADERS}).then(function(r){return r.ok?r.text():''}).catch(function(){return ''});
-}
-
-function fetchRepoReadme(repo){
-  return fetchWithToken('https://api.github.com/repos/'+repo+'/readme')
-    .then(function(t){if(t)return t;return ''})
-    .catch(function(){return ''});
-}
-
-function fetchRepoContents(repo){
-  return fetch('https://api.github.com/repos/'+repo+'/contents',{headers:GITHUB_HEADERS})
-    .then(function(r){return r.ok?r.json():[]})
-    .catch(function(){return []});
-}
-
 function searchGitHubSubscriptions(){
   var btn=document.getElementById('searchSubBtn');
   var list=document.getElementById('githubSubList');
   if(!btn||!list)return;
   btn.disabled=true;
-  btn.innerHTML='<span class="spinner"></span>Поиск...';
+  btn.innerHTML='<span class="spinner"></span>Проверка...';
   list.style.display='block';
-  list.innerHTML='<div class="loading">🔍 Ищем подписки на GitHub (с токеном)...</div>';
+  list.innerHTML='<div class="loading">🔍 Проверяем токен...</div>';
 
+  fetch('https://api.github.com/user',{headers:GITHUB_HEADERS})
+  .then(function(r){
+    if(!r.ok) throw new Error('Токен не работает! Код: '+r.status);
+    return r.json();
+  })
+  .then(function(user){
+    list.innerHTML='<div class="loading">✅ Токен работает! Пользователь: '+user.login+'<br>Ищем подписки...</div>';
+    return doSearch(list,btn);
+  })
+  .catch(function(err){
+    list.innerHTML='<div class="loading" style="color:#ef4444">❌ Ошибка: '+err.message+'<br><br>Проверь токен в настройках GitHub</div>';
+    btn.disabled=false;
+    btn.innerHTML='🔍 Найти подписки на GitHub';
+  });
+}
+
+function doSearch(list,btn){
   var allUrls=new Set();
   var allRepos=new Set();
   var tasks=[];
+  var done=0;
+  var total=KNOWN_REPOS.length+SEARCH_QUERIES.length;
 
-  // 1. Парсим известные репозитории (25 штук)
+  function updateProgress(){
+    done++;
+    list.innerHTML='<div class="loading">🔍 Обработано '+done+'/'+total+'...</div>';
+  }
+
   KNOWN_REPOS.forEach(function(repo){
-    tasks.push(fetchRepoReadme(repo).then(function(text){
-      extractUrls(text,allUrls);
-    }));
-  });
-
-  // 2. Поиск через GitHub Search API (15 запросов)
-  SEARCH_QUERIES.forEach(function(q){
     tasks.push(
-      fetch('https://api.github.com/search/repositories?q='+encodeURIComponent(q)+'&sort=updated&order=desc&per_page=10',{headers:GITHUB_HEADERS})
-      .then(function(r){return r.json()})
-      .then(function(data){
-        if(data.items&&data.items.length>0){
-          data.items.forEach(function(it){
-            allRepos.add(it.full_name);
-          });
-        }
-      })
-      .catch(function(){})
+      fetch('https://api.github.com/repos/'+repo+'/readme',{headers:GITHUB_HEADERS})
+      .then(function(r){return r.ok?r.text():''})
+      .then(function(text){extractUrls(text,allUrls);updateProgress()})
+      .catch(function(){updateProgress()})
     );
   });
 
-  // 3. После поиска — парсим README найденных репозиториев
+  SEARCH_QUERIES.forEach(function(q){
+    tasks.push(
+      fetch('https://api.github.com/search/repositories?q='+encodeURIComponent(q)+'&sort=updated&order=desc&per_page=5',{headers:GITHUB_HEADERS})
+      .then(function(r){return r.json()})
+      .then(function(data){
+        if(data.items&&data.items.length>0){
+          data.items.forEach(function(it){allRepos.add(it.full_name)});
+        }
+        updateProgress();
+      })
+      .catch(function(){updateProgress()})
+    );
+  });
+
   Promise.all(tasks).then(function(){
-    var repoArray=Array.from(allRepos).slice(0,30);
+    list.innerHTML='<div class="loading">🔍 Парсим найденные репозитории ('+allRepos.size+' шт.)...</div>';
+    var repoArray=Array.from(allRepos).slice(0,20);
     var repoTasks=repoArray.map(function(repo){
-      return fetchRepoReadme(repo).then(function(text){extractUrls(text,allUrls)});
+      return fetch('https://api.github.com/repos/'+repo+'/readme',{headers:GITHUB_HEADERS})
+        .then(function(r){return r.ok?r.text():''})
+        .then(function(text){extractUrls(text,allUrls)})
+        .catch(function(){});
     });
     return Promise.all(repoTasks);
   }).then(function(){
