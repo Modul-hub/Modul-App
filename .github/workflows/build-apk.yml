@@ -28,34 +28,27 @@ jobs:
 
       - name: Create capacitor config
         run: |
-          cat > capacitor.config.json << 'EOF'
-          {
+          echo '{
             "appId": "com.modul.app",
             "appName": "Modul App",
             "webDir": "www",
             "server": {
               "androidScheme": "https"
-            },
-            "android": {
-              "allowMixedContent": true,
-              "webContentsDebuggingEnabled": true
             }
-          }
-          EOF
+          }' > capacitor.config.json
 
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html www/index.html
-          cp data.json www/data.json
-          echo "Files copied to www/"
+          cp index.html data.json app.js www/
+          echo "=== ФАЙЛЫ В WWW ==="
           ls -la www/
 
       - name: Install dependencies
         run: npm install
 
       - name: Add Android platform
-        run: npx cap add android
+        run: npx cap add android || echo "Platform already exists"
 
       - name: Sync Capacitor
         run: npx cap sync
@@ -68,7 +61,6 @@ jobs:
             cp ic_launcher.png android/app/src/main/res/$folder/ic_launcher_round.png
             cp ic_launcher.png android/app/src/main/res/$folder/ic_launcher_foreground.png
           done
-          echo "Icon copied to all folders"
 
       - name: Build debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
