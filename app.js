@@ -29,7 +29,6 @@ function finish(type){
   lastUpdateTime=new Date();
   if(type==='proxy')renderProxies();else renderSubs();
   updateLastUpdateText(type);isLoading=false;
-  checkAnnouncement();
 }
 function handleError(type){
   isLoading=false;
@@ -119,21 +118,17 @@ function copyLink(el,link){
 }
 function toast(text){var t=document.getElementById('toast');t.innerText=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)}
 
-// === ПРОВЕРКА ОБЪЯВЛЕНИЙ ===
 function checkAnnouncement(){
   if(!appData)return;
   var anns=[];
-  // Поддержка нового формата (массив)
   if(appData.announcements && Array.isArray(appData.announcements)){
     anns=appData.announcements.filter(function(a){return a.show});
   }
-  // Поддержка старого формата (одно объявление)
   if(anns.length===0 && appData.announcement && appData.announcement.show){
     anns=[appData.announcement];
   }
   if(anns.length===0)return;
   var ann=anns[anns.length-1];
-  // Если нет ни заголовка, ни сообщения — не показываем
   if(!ann.title && !ann.message)return;
   var seen=localStorage.getItem('ann_seen');
   if(seen===ann.id)return;
@@ -144,6 +139,77 @@ function checkAnnouncement(){
     document.getElementById('announcementOverlay').classList.remove('show');
     localStorage.setItem('ann_seen',ann.id);
   };
+}
+
+// === ПОИСК ПОДПИСОК НА GITHUB ===
+function searchGitHubSubscriptions(){
+  var btn=document.getElementById('searchSubBtn');
+  var list=document.getElementById('githubSubList');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span>Поиск...';
+  list.style.display='block';
+  list.innerHTML='<div class="loading">🔍 Ищем подписки на GitHub...</div>';
+  
+  var queries=[
+    'subscription vpn extension:txt',
+    'vless subscription extension:txt',
+    'vmess subscription extension:json',
+    'hiddify subscription extension:txt'
+  ];
+  
+  var allResults=[];
+  var completed=0;
+  
+  queries.forEach(function(query){
+    fetch('https://api.github.com/search/code?q='+encodeURIComponent(query)+'&per_page=5')
+    .then(function(r){return r.json()})
+    .then(function(data){
+      if(data.items && data.items.length>0){
+        data.items.forEach(function(item){
+          if(item.html_url && item.html_url.indexOf('github.com')>=0){
+            allResults.push({
+              name:item.name||'Подписка',
+              link:item.html_url,
+              repo:item.repository.full_name
+            });
+          }
+        });
+      }
+      completed++;
+      if(completed===queries.length){
+        displayGitHubResults(allResults);
+      }
+    })
+    .catch(function(){
+      completed++;
+      if(completed===queries.length){
+        displayGitHubResults(allResults);
+      }
+    });
+  });
+}
+
+function displayGitHubResults(results){
+  var btn=document.getElementById('searchSubBtn');
+  var list=document.getElementById('githubSubList');
+  btn.disabled=false;
+  btn.innerHTML='🔍 Найти подписки на GitHub';
+  
+  if(results.length===0){
+    list.innerHTML='<div class="loading">😔 Ничего не найдено. Попробуй позже.</div>';
+    return;
+  }
+  
+  var html='<h3 style="text-align:center;margin-bottom:16px;color:#a78bfa">🔍 Найдено на GitHub ('+results.length+' шт.)</h3>';
+  results.forEach(function(r,i){
+    html+='<div class="item-card" data-copy="'+r.link+'">';
+    html+='<div class="item-name">'+r.name+'<br><span style="font-size:11px;color:rgba(255,255,255,0.5)">'+r.repo+'</span></div>';
+    html+='<span class="tag tag-github">📋 Копировать</span>';
+    html+='</div>';
+  });
+  
+  list.innerHTML=html;
+  toast('✅ Найдено '+results.length+' подписок');
 }
 
 document.addEventListener('click',function(e){
@@ -157,6 +223,7 @@ document.addEventListener('click',function(e){
     else if(a==='back'){goBack()}
     else if(a==='refresh-proxy'){var b=document.getElementById('refreshProxyBtn');b.disabled=true;b.innerHTML='<span class="spinner"></span>Обновление...';isLoading=false;autoRefresh('proxy');setTimeout(function(){b.disabled=false;b.innerHTML='🔄 Обновить список';toast('✅ Список обновлён')},1500)}
     else if(a==='refresh-sub'){var b=document.getElementById('refreshSubBtn');b.disabled=true;b.innerHTML='<span class="spinner"></span>Обновление...';isLoading=false;autoRefresh('sub');setTimeout(function(){b.disabled=false;b.innerHTML='🔄 Обновить список';toast('✅ Список обновлён')},1500)}
+    else if(a==='search-sub'){searchGitHubSubscriptions()}
     return;
   }
   var f=e.target.closest('[data-filter]');
