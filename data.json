@@ -92,5 +92,11 @@
       "app": "Универсальная",
       "link": "https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/refs/heads/main/subscriptions/vless.txt"
     }
-  ]
+  ],
+  "announcement": {
+    "show": false,
+    "title": "",
+    "message": "🔥 Обновили список Telegram Proxy и Subscription! \n\nВремя подключиться \nк новому списку⚡",
+    "id": "2026-373-v"
+  }
 }
