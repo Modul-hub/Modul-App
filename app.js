@@ -29,7 +29,6 @@ function finish(type){
   lastUpdateTime=new Date();
   if(type==='proxy')renderProxies();else renderSubs();
   updateLastUpdateText(type);isLoading=false;
-  checkAnnouncement();
 }
 function handleError(type){
   isLoading=false;
@@ -120,9 +119,10 @@ function copyLink(el,link){
 function toast(text){var t=document.getElementById('toast');t.innerText=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)}
 
 function checkAnnouncement(){
-  if(!appData||!appData.announcement)return;
-  var ann=appData.announcement;
-  if(!ann.show)return;
+  if(!appData||!appData.announcements)return;
+  var anns=appData.announcements.filter(function(a){return a.show});
+  if(anns.length===0)return;
+  var ann=anns[anns.length-1];
   var seen=localStorage.getItem('ann_seen');
   if(seen===ann.id)return;
   document.getElementById('annTitle').innerText=ann.title||'Объявление';
@@ -159,5 +159,11 @@ document.addEventListener('click',function(e){
 
 setTimeout(function(){
   var sp=document.getElementById('splashScreen');
-  if(sp){sp.classList.add('hide');setTimeout(function(){sp.style.display='none'},600)}
+  if(sp){
+    sp.classList.add('hide');
+    setTimeout(function(){
+      sp.style.display='none';
+      checkAnnouncement();
+    },600);
+  }
 },2200);
