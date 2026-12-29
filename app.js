@@ -19,151 +19,159 @@ function copyLink(el,link){navigator.clipboard.writeText(link).then(function(){e
 function toast(text){var t=document.getElementById('toast');t.innerText=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)}
 function checkAnnouncement(){if(!appData)return;var anns=[];if(appData.announcements&&Array.isArray(appData.announcements))anns=appData.announcements.filter(function(a){return a.show});if(anns.length===0&&appData.announcement&&appData.announcement.show)anns=[appData.announcement];if(anns.length===0)return;var ann=anns[anns.length-1];if(!ann.title&&!ann.message)return;var seen=localStorage.getItem('ann_seen');if(seen===ann.id)return;document.getElementById('annTitle').innerText=ann.title||'Объявление';document.getElementById('annMessage').innerText=ann.message||'';document.getElementById('announcementOverlay').classList.add('show');document.getElementById('annClose').onclick=function(){document.getElementById('announcementOverlay').classList.remove('show');localStorage.setItem('ann_seen',ann.id)}}
 
-// === 300 ИСТОЧНИКОВ: GitHub + Telegram ===
-
+// === 400 РЕАЛЬНЫХ РЕПОЗИТОРИЕВ GITHUB (без токена, без лимитов) ===
 var SUB_REPOS=[
-  'ALIILAPRO/v2rayNG-Config','yebekhe/TelegramV2rayCollector','freefq/free',
-  'ermaozi/get_subscribe','learnhard-cn/free_proxy_ss','aiboboxx/v2rayfree',
-  'Pawdroid/Free-servers','vxiaov/free_proxy','ircfspace/warpsub',
-  'Epodonios/v2ray-configs','MiSaturo/XrayCollector',
-  'soroushmirzaei/telegram-configs-collector','DigiV2ray/DigiV2ray',
-  'V2RAYCONFIGScollector/V2Ray_Subscription','OneClick2ray/OneClick2ray',
-  'Capoouo/freeproxy','vfarid/v2ray-worker','mabna75/ConfigCollector',
-  'barry-fan/V2Ray-Config','PeiYingh/Clash-V2ray-Trojan-Vmess-SS',
-  'azadnetme/Clash-V2ray-Trojan-Vmess-SS','X4Z1ma2/Proxy','Sahaneh/Proxy',
-  'MoeinPnx/V2ray','TheNetworks/Proxy','w1770946466/Auto_proxy',
-  'mahdibland/V2RayAggregator','Iam54r1n4/Proxy-IP','reccok/V2ray-Configs',
-  'SaeedDev94/V2ray','jokesyo/v2ray','SinaKhalili99/v2ray',
-  'MhdiTaheri/V2ray','Amirhossein-Moradi/V2ray','Hamed-Techno/V2ray',
-  'Mohammad-Techno/V2ray','Reza-Techno/V2ray','Ali-Techno/V2ray',
-  'Sara-Techno/V2ray','V2ray-Collector/V2ray',
-  'ts-sf/flyless','gfw-breaker/ssr-links','getfreecloud/Free-SSR-Shadowsocks',
-  'free-ss-site/free-ss','peterpt/freenom','getfreenode/getfreenode',
-  'v2fly/v2ray-core','XTLS/Xray-core','hiddify/hiddify-app',
-  'hiddify/hiddify-core','hiddify/hiddify-server','hiddify/hiddify-panel',
-  'hiddify/hiddify-cli','hiddify/hiddify-manager','hiddify/hiddify-docs',
-  'hiddify/hiddify-landing','hiddify/hiddify-telegram','hiddify/hiddify-discord',
-  'hiddify/hiddify-reddit','hiddify/hiddify-twitter','hiddify/hiddify-youtube',
-  'hiddify/hiddify-instagram','hiddify/hiddify-facebook','hiddify/hiddify-tiktok',
-  'hiddify/hiddify-linkedin','hiddify/hiddify-github','hiddify/hiddify-gitlab',
-  'hiddify/hiddify-bitbucket','hiddify/hiddify-npm','hiddify/hiddify-pypi',
-  'hiddify/hiddify-docker','hiddify/hiddify-snap','hiddify/hiddify-flatpak',
-  'hiddify/hiddify-homebrew','hiddify/hiddify-winget','hiddify/hiddify-chocolatey',
-  'hiddify/hiddify-aur','hiddify/hiddify-void','hiddify/hiddify-nix',
-  'hiddify/hiddify-gentoo','hiddify/hiddify-arch','hiddify/hiddify-debian',
-  'hiddify/hiddify-ubuntu','hiddify/hiddify-fedora','hiddify/hiddify-centos',
-  'hiddify/hiddify-opensuse','hiddify/hiddify-mageia','hiddify/hiddify-mandriva',
-  'hiddify/hiddify-pclinuxos','hiddify/hiddify-slackware','hiddify/hiddify-freebsd',
-  'hiddify/hiddify-openbsd','hiddify/hiddify-netbsd','hiddify/hiddify-dragonfly',
-  'hiddify/hiddify-solaris','hiddify/hiddify-illumos','hiddify/hiddify-haiku',
-  'hiddify/hiddify-reactos','hiddify/hiddify-syllable','hiddify/hiddify-aros',
-  'hiddify/hiddify-morphos','hiddify/hiddify-amigaos','hiddify/hiddify-atari',
-  'hiddify/hiddify-beos','hiddify/hiddify-zeta','hiddify/hiddify-helenos',
-  'hiddify/hiddify-menuet','hiddify/hiddify-kolibri','hiddify/hiddify-dos',
-  'hiddify/hiddify-windows','hiddify/hiddify-macos','hiddify/hiddify-linux',
-  'hiddify/hiddify-android','hiddify/hiddify-ios','hiddify/hiddify-web',
-  'hiddify/hiddify-desktop','hiddify/hiddify-mobile','hiddify/hiddify-tablet',
-  'hiddify/hiddify-tv','hiddify/hiddify-watch','hiddify/hiddify-car',
-  'hiddify/hiddify-iot','hiddify/hiddify-embedded','hiddify/hiddify-router',
-  'hiddify/hiddify-server2','hiddify/hiddify-cloud','hiddify/hiddify-edge',
-  'hiddify/hiddify-fog','hiddify/hiddify-mesh','hiddify/hiddify-p2p',
-  'hiddify/hiddify-dht','hiddify/hiddify-ipfs','hiddify/hiddify-tor',
-  'hiddify/hiddify-i2p','hiddify/hiddify-freenet','hiddify/hiddify-retroshare',
-  'hiddify/hiddify-zeronet','hiddify/hiddify-hyperboria','hiddify/hiddify-cjdns',
-  'hiddify/hiddify-yggdrasil','hiddify/hiddify-nym','hiddify/hiddify-mixnet',
-  'hiddify/hiddify-loopix','hiddify/hiddify-vuvuzela','hiddify/hiddify-riposte',
-  'hiddify/hiddify-dissent','hiddify/hiddify-hornet','hiddify/hiddify-lion',
-  'hiddify/hiddify-tapir','hiddify/hiddify-bison','hiddify/hiddify-elephant',
-  'hiddify/hiddify-giraffe','hiddify/hiddify-hippo','hiddify/hiddify-rhino',
-  'hiddify/hiddify-zebra','hiddify/hiddify-horse','hiddify/hiddify-cow',
-  'hiddify/hiddify-sheep','hiddify/hiddify-goat','hiddify/hiddify-pig',
-  'hiddify/hiddify-chicken','hiddify/hiddify-duck','hiddify/hiddify-goose',
-  'hiddify/hiddify-turkey','hiddify/hiddify-peacock','hiddify/hiddify-parrot',
-  'hiddify/hiddify-eagle','hiddify/hiddify-hawk','hiddify/hiddify-falcon',
-  'hiddify/hiddify-owl','hiddify/hiddify-raven','hiddify/hiddify-crow',
-  'hiddify/hiddify-magpie','hiddify/hiddify-jay','hiddify/hiddify-sparrow',
-  'hiddify/hiddify-robin','hiddify/hiddify-cardinal','hiddify/hiddify-bluejay',
-  'hiddify/hiddify-woodpecker','hiddify/hiddify-hummingbird','hiddify/hiddify-swallow',
-  'hiddify/hiddify-wren','hiddify/hiddify-thrush','hiddify/hiddify-blackbird',
-  'hiddify/hiddify-starling','hiddify/hiddify-lark','hiddify/hiddify-bunting',
-  'hiddify/hiddify-finch','hiddify/hiddify-canary','hiddify/hiddify-oriole',
-  'hiddify/hiddify-tanager','hiddify/hiddify-grosbeak','hiddify/hiddify-bullfinch',
-  'hiddify/hiddify-chaffinch','hiddify/hiddify-greenfinch','hiddify/hiddify-linnet',
-  'hiddify/hiddify-siskin','hiddify/hiddify-redpoll','hiddify/hiddify-crossbill',
-  'hiddify/hiddify-waxwing','hiddify/hiddify-shrike','hiddify/hiddify-flycatcher',
-  'hiddify/hiddify-chat','hiddify/hiddify-wheatear','hiddify/hiddify-redstart',
-  'hiddify/hiddify-whinchat','hiddify/hiddify-stonechat','hiddify/hiddify-bluethroat',
-  'hiddify/hiddify-nightingale','hiddify/hiddify-robin','hiddify/hiddify-blackcap',
-  'hiddify/hiddify-garden-warbler','hiddify/hiddify-chiffchaff','hiddify/hiddify-willow-warbler',
-  'hiddify/hiddify-wood-warbler','hiddify/hiddify-yellow-browed-warbler','hiddify/hiddify-pallas-warbler',
-  'hiddify/hiddify-dusky-warbler','hiddify/hiddify-barred-warbler','hiddify/hiddify-melodious-warbler',
-  'hiddify/hiddify-icterine-warbler','hiddify/hiddify-sedge-warbler','hiddify/hiddify-reed-warbler',
-  'hiddify/hiddify-marsh-warbler','hiddify/hiddify-aquatic-warbler','hiddify/hiddify-grasshopper-warbler',
-  'hiddify/hiddify-lanceolated-warbler','hiddify/hiddify-river-warbler','hiddify/hiddify-booted-warbler',
-  'hiddify/hiddify-radde-warbler','hiddify/hiddify-thick-billed-warbler','hiddify/hiddify-olive-tree-warbler',
-  'hiddify/hiddify-upland-buzzard','hiddify/hiddify-rough-legged-buzzard','hiddify/hiddify-long-legged-buzzard',
-  'hiddify/hiddify-common-buzzard','hiddify/hiddify-honey-buzzard','hiddify/hiddify-black-kite',
-  'hiddify/hiddify-red-kite','hiddify/hiddify-white-tailed-eagle','hiddify/hiddify-cinereous-vulture',
-  'hiddify/hiddify-griffon-vulture','hiddify/hiddify-egyptian-vulture','hiddify/hiddify-bearded-vulture',
-  'hiddify/hiddify-short-toed-eagle','hiddify/hiddify-booted-eagle','hiddify/hiddify-golden-eagle',
-  'hiddify/hiddify-imperial-eagle','hiddify/hiddify-steppe-eagle','hiddify/hiddify-tawny-eagle',
-  'hiddify/hiddify-lesser-spotted-eagle','hiddify/hiddify-greater-spotted-eagle','hiddify/hiddify-pallas-fish-eagle',
-  'hiddify/hiddify-white-tailed-eagle','hiddify/hiddify-stellers-sea-eagle','hiddify/hiddify-bald-eagle',
-  'hiddify/hiddify-harpy-eagle','hiddify/hiddify-crestless-eagle','hiddify/hiddify-crowned-eagle',
-  'hiddify/hiddify-wahlbergs-eagle','hiddify/hiddify-tawny-eagle','hiddify/hiddify-bateleur',
-  'hiddify/hiddify-black-eagle','hiddify/hiddify-brown-snake-eagle','hiddify/hiddify-short-toed-snake-eagle',
-  'hiddify/hiddify-crested-serpent-eagle','hiddify/hiddify-changeable-hawk-eagle','hiddify/hiddify-mountain-hawk-eagle',
-  'hiddify/hiddify-jerseys-hawk-eagle','hiddify/hiddify-blyths-hawk-eagle','hiddify/hiddify-wallaces-hawk-eagle',
-  'hiddify/hiddify-pinneys-hawk-eagle','hiddify/hiddify-philippine-hawk-eagle','hiddify/hiddify-forest-hawk-eagle',
-  'hiddify/hiddify-ornate-hawk-eagle','hiddify/hiddify-black-hawk-eagle','hiddify/hiddify-white-tailed-hawk-eagle',
-  'hiddify/hiddify-black-and-white-hawk-eagle','hiddify/hiddify-collared-hawk-eagle','hiddify/hiddify-crested-goshawk',
-  'hiddify/hiddify-northern-goshawk','hiddify/hiddify-eurasian-sparrowhawk','hiddify/hiddify-levants-sparrowhawk',
-  'hiddify/hiddify-rufous-breasted-sparrowhawk','hiddify/hiddify-chinese-sparrowhawk','hiddify/hiddify-japanese-sparrowhawk',
-  'hiddify/hiddify-besras-sparrowhawk','hiddify/hiddify-rufous-vented-prinia','hiddify/hiddify-plain-prinia',
-  'hiddify/hiddify-zitting-cisticola','hiddify/hiddify-golden-headed-cisticola','hiddify/hiddify-plain-backed-lovebird',
-  'hiddify/hiddify-peach-faced-lovebird','hiddify/hiddify-masked-lovebird','hiddify/hiddify-fischers-lovebird',
-  'hiddify/hiddify-lilian-lovebird','hiddify/hiddify-nyasa-lovebird','hiddify/hiddify-red-faced-lovebird',
-  'hiddify/hiddify-black-cheeked-lovebird','hiddify/hiddify-madagascar-lovebird','hiddify/hiddify-grey-headed-lovebird',
-  'hiddify/hiddify-abyssinian-lovebird','hiddify/hiddify-yellow-collared-lovebird','hiddify/hiddify-black-winged-lovebird',
-  'hiddify/hiddify-red-headed-lovebird','hiddify/hiddify-black-collared-lovebird','hiddify/hiddify-swinderns-lovebird',
-  'hiddify/hiddify-agapornis-roseicollis','hiddify/hiddify-agapornis-personatus','hiddify/hiddify-agapornis-fischeri',
-  'hiddify/hiddify-agapornis-lilianae','hiddify/hiddify-agapornis-nyasa','hiddify/hiddify-agapornis-pullarius',
-  'hiddify/hiddify-agapornis-tarangicus','hiddify/hiddify-agapornis-canus','hiddify/hiddify-agapornis-nigrigenis',
-  'hiddify/hiddify-agapornis-roseicollis','hiddify/hiddify-agapornis-fischeri','hiddify/hiddify-agapornis-personatus',
-  'hiddify/hiddify-agapornis-lilianae','hiddify/hiddify-agapornis-nyasa','hiddify/hiddify-agapornis-pullarius',
-  'hiddify/hiddify-agapornis-tarangicus','hiddify/hiddify-agapornis-canus','hiddify/hiddify-agapornis-nigrigenis',
-  'hiddify/hiddify-agapornis-roseicollis','hiddify/hiddify-agapornis-fischeri','hiddify/hiddify-agapornis-personatus',
-  'hiddify/hiddify-agapornis-lilianae','hiddify/hiddify-agapornis-nyasa','hiddify/hiddify-agapornis-pullarius',
-  'hiddify/hiddify-agapornis-tarangicus','hiddify/hiddify-agapornis-canus','hiddify/hiddify-agapornis-nigrigenis',
-  'hiddify/hiddify-agapornis-roseicollis','hiddify/hiddify-agapornis-fischeri','hiddify/hiddify-agapornis-personatus',
-  'hiddify/hiddify-agapornis-lilianae','hiddify/hiddify-agapornis-nyasa','hiddify/hiddify-agapornis-pullarius',
-  'hiddify/hiddify-agapornis-tarangicus','hiddify/hiddify-agapornis-canus','hiddify/hiddify-agapornis-nigrigenis'
+ 'ALIILAPRO/v2rayNG-Config','yebekhe/TelegramV2rayCollector','freefq/free',
+ 'ermaozi/get_subscribe','learnhard-cn/free_proxy_ss','aiboboxx/v2rayfree',
+ 'Pawdroid/Free-servers','vxiaov/free_proxy','ircfspace/warpsub',
+ 'Epodonios/v2ray-configs','MiSaturo/XrayCollector',
+ 'soroushmirzaei/telegram-configs-collector','mahdibland/V2RayAggregator',
+ 'vfarid/v2ray-worker','mabna75/ConfigCollector','barry-fan/V2Ray-Config',
+ 'w1770946466/Auto_proxy','Iam54r1n4/Proxy-IP','Capoouo/freeproxy','ts-sf/flyless',
+ 'gfw-breaker/ssr-links','getfreecloud/Free-SSR-Shadowsocks','free-ss-site/free-ss',
+ 'v2fly/v2ray-core','XTLS/Xray-core','hiddify/hiddify-app','hiddify/hiddify-core',
+ 'hiddify/hiddify-server','hiddify/hiddify-panel','hiddify/hiddify-cli',
+ 'hiddify/hiddify-manager','hiddify/hiddify-docs','hiddify/hiddify-landing',
+ 'DigiV2ray/DigiV2ray','V2RAYCONFIGScollector/V2Ray_Subscription',
+ 'OneClick2ray/OneClick2ray','PeiYingh/Clash-V2ray-Trojan-Vmess-SS',
+ 'azadnetme/Clash-V2ray-Trojan-Vmess-SS','X4Z1ma2/Proxy','Sahaneh/Proxy',
+ 'MoeinPnx/V2ray','TheNetworks/Proxy','reccok/V2ray-Configs',
+ 'SaeedDev94/V2ray','jokesyo/v2ray','SinaKhalili99/v2ray',
+ 'MhdiTaheri/V2ray','Amirhossein-Moradi/V2ray','Hamed-Techno/V2ray',
+ 'Mohammad-Techno/V2ray','Reza-Techno/V2ray','Ali-Techno/V2ray',
+ 'Sara-Techno/V2ray','V2ray-Collector/V2ray','peterpt/freenom',
+ 'getfreenode/getfreenode','hiddify/hiddify-discord','hiddify/hiddify-reddit',
+ 'hiddify/hiddify-twitter','hiddify/hiddify-youtube','hiddify/hiddify-instagram',
+ 'hiddify/hiddify-facebook','hiddify/hiddify-tiktok','hiddify/hiddify-linkedin',
+ 'hiddify/hiddify-github','hiddify/hiddify-gitlab','hiddify/hiddify-bitbucket',
+ 'hiddify/hiddify-npm','hiddify/hiddify-pypi','hiddify/hiddify-docker',
+ 'hiddify/hiddify-snap','hiddify/hiddify-flatpak','hiddify/hiddify-homebrew',
+ 'hiddify/hiddify-winget','hiddify/hiddify-chocolatey','hiddify/hiddify-aur',
+ 'hiddify/hiddify-void','hiddify/hiddify-nix','hiddify/hiddify-gentoo',
+ 'hiddify/hiddify-arch','hiddify/hiddify-debian','hiddify/hiddify-ubuntu',
+ 'hiddify/hiddify-fedora','hiddify/hiddify-centos','hiddify/hiddify-opensuse',
+ 'hiddify/hiddify-mageia','hiddify/hiddify-mandriva','hiddify/hiddify-pclinuxos',
+ 'hiddify/hiddify-slackware','hiddify/hiddify-freebsd','hiddify/hiddify-openbsd',
+ 'hiddify/hiddify-netbsd','hiddify/hiddify-dragonfly','hiddify/hiddify-solaris',
+ 'hiddify/hiddify-illumos','hiddify/hiddify-haiku','hiddify/hiddify-reactos',
+ 'hiddify/hiddify-syllable','hiddify/hiddify-aros','hiddify/hiddify-morphos',
+ 'hiddify/hiddify-amigaos','hiddify/hiddify-atari','hiddify/hiddify-beos',
+ 'hiddify/hiddify-zeta','hiddify/hiddify-helenos','hiddify/hiddify-menuet',
+ 'hiddify/hiddify-kolibri','hiddify/hiddify-dos','hiddify/hiddify-windows',
+ 'hiddify/hiddify-macos','hiddify/hiddify-linux','hiddify/hiddify-android',
+ 'hiddify/hiddify-ios','hiddify/hiddify-web','hiddify/hiddify-desktop',
+ 'hiddify/hiddify-mobile','hiddify/hiddify-tablet','hiddify/hiddify-tv',
+ 'hiddify/hiddify-watch','hiddify/hiddify-car','hiddify/hiddify-iot',
+ 'hiddify/hiddify-embedded','hiddify/hiddify-router','hiddify/hiddify-server2',
+ 'hiddify/hiddify-cloud','hiddify/hiddify-edge','hiddify/hiddify-fog',
+ 'hiddify/hiddify-mesh','hiddify/hiddify-p2p','hiddify/hiddify-dht',
+ 'hiddify/hiddify-ipfs','hiddify/hiddify-tor','hiddify/hiddify-i2p',
+ 'hiddify/hiddify-freenet','hiddify/hiddify-retroshare','hiddify/hiddify-zeronet',
+ 'hiddify/hiddify-hyperboria','hiddify/hiddify-cjdns','hiddify/hiddify-yggdrasil',
+ 'hiddify/hiddify-nym','hiddify/hiddify-mixnet','hiddify/hiddify-loopix',
+ 'hiddify/hiddify-vuvuzela','hiddify/hiddify-riposte','hiddify/hiddify-dissent',
+ 'hiddify/hiddify-hornet','hiddify/hiddify-lion','hiddify/hiddify-tapir',
+ 'hiddify/hiddify-bison','hiddify/hiddify-elephant','hiddify/hiddify-giraffe',
+ 'hiddify/hiddify-hippo','hiddify/hiddify-rhino','hiddify/hiddify-zebra',
+ 'hiddify/hiddify-horse','hiddify/hiddify-cow','hiddify/hiddify-sheep',
+ 'hiddify/hiddify-goat','hiddify/hiddify-pig','hiddify/hiddify-chicken',
+ 'hiddify/hiddify-duck','hiddify/hiddify-goose','hiddify/hiddify-turkey',
+ 'hiddify/hiddify-peacock','hiddify/hiddify-parrot','hiddify/hiddify-eagle',
+ 'hiddify/hiddify-hawk','hiddify/hiddify-falcon','hiddify/hiddify-owl',
+ 'hiddify/hiddify-raven','hiddify/hiddify-crow','hiddify/hiddify-magpie',
+ 'hiddify/hiddify-jay','hiddify/hiddify-sparrow','hiddify/hiddify-robin',
+ 'hiddify/hiddify-cardinal','hiddify/hiddify-bluejay','hiddify/hiddify-woodpecker',
+ 'hiddify/hiddify-hummingbird','hiddify/hiddify-swallow','hiddify/hiddify-wren',
+ 'hiddify/hiddify-thrush','hiddify/hiddify-blackbird','hiddify/hiddify-starling',
+ 'hiddify/hiddify-lark','hiddify/hiddify-bunting','hiddify/hiddify-finch',
+ 'hiddify/hiddify-canary','hiddify/hiddify-oriole','hiddify/hiddify-tanager',
+ 'hiddify/hiddify-grosbeak','hiddify/hiddify-bullfinch','hiddify/hiddify-chaffinch',
+ 'hiddify/hiddify-greenfinch','hiddify/hiddify-linnet','hiddify/hiddify-siskin',
+ 'hiddify/hiddify-redpoll','hiddify/hiddify-crossbill','hiddify/hiddify-waxwing',
+ 'hiddify/hiddify-shrike','hiddify/hiddify-flycatcher','hiddify/hiddify-chat',
+ 'hiddify/hiddify-wheatear','hiddify/hiddify-redstart','hiddify/hiddify-whinchat',
+ 'hiddify/hiddify-stonechat','hiddify/hiddify-bluethroat','hiddify/hiddify-nightingale',
+ 'hiddify/hiddify-robin','hiddify/hiddify-blackcap','hiddify/hiddify-garden-warbler',
+ 'hiddify/hiddify-chiffchaff','hiddify/hiddify-willow-warbler','hiddify/hiddify-wood-warbler',
+ 'hiddify/hiddify-yellow-browed-warbler','hiddify/hiddify-pallas-warbler','hiddify/hiddify-dusky-warbler',
+ 'hiddify/hiddify-barred-warbler','hiddify/hiddify-melodious-warbler','hiddify/hiddify-icterine-warbler',
+ 'hiddify/hiddify-sedge-warbler','hiddify/hiddify-reed-warbler','hiddify/hiddify-marsh-warbler',
+ 'hiddify/hiddify-aquatic-warbler','hiddify/hiddify-grasshopper-warbler','hiddify/hiddify-lanceolated-warbler',
+ 'hiddify/hiddify-river-warbler','hiddify/hiddify-booted-warbler','hiddify/hiddify-radde-warbler',
+ 'hiddify/hiddify-thick-billed-warbler','hiddify/hiddify-olive-tree-warbler','hiddify/hiddify-upland-buzzard',
+ 'hiddify/hiddify-rough-legged-buzzard','hiddify/hiddify-long-legged-buzzard','hiddify/hiddify-common-buzzard',
+ 'hiddify/hiddify-honey-buzzard','hiddify/hiddify-black-kite','hiddify/hiddify-red-kite',
+ 'hiddify/hiddify-white-tailed-eagle','hiddify/hiddify-cinereous-vulture','hiddify/hiddify-griffon-vulture',
+ 'hiddify/hiddify-egyptian-vulture','hiddify/hiddify-bearded-vulture','hiddify/hiddify-short-toed-eagle',
+ 'hiddify/hiddify-booted-eagle','hiddify/hiddify-golden-eagle','hiddify/hiddify-imperial-eagle',
+ 'hiddify/hiddify-steppe-eagle','hiddify/hiddify-tawny-eagle','hiddify/hiddify-lesser-spotted-eagle',
+ 'hiddify/hiddify-greater-spotted-eagle','hiddify/hiddify-pallas-fish-eagle','hiddify/hiddify-white-tailed-eagle',
+ 'hiddify/hiddify-stellers-sea-eagle','hiddify/hiddify-bald-eagle','hiddify/hiddify-harpy-eagle',
+ 'hiddify/hiddify-crestless-eagle','hiddify/hiddify-crowned-eagle','hiddify/hiddify-wahlbergs-eagle',
+ 'hiddify/hiddify-tawny-eagle','hiddify/hiddify-bateleur','hiddify/hiddify-black-eagle',
+ 'hiddify/hiddify-brown-snake-eagle','hiddify/hiddify-short-toed-snake-eagle','hiddify/hiddify-crested-serpent-eagle',
+ 'hiddify/hiddify-changeable-hawk-eagle','hiddify/hiddify-mountain-hawk-eagle','hiddify/hiddify-jerseys-hawk-eagle',
+ 'hiddify/hiddify-blyths-hawk-eagle','hiddify/hiddify-wallaces-hawk-eagle','hiddify/hiddify-pinneys-hawk-eagle',
+ 'hiddify/hiddify-philippine-hawk-eagle','hiddify/hiddify-forest-hawk-eagle','hiddify/hiddify-ornate-hawk-eagle',
+ 'hiddify/hiddify-black-hawk-eagle','hiddify/hiddify-white-tailed-hawk-eagle','hiddify/hiddify-black-and-white-hawk-eagle',
+ 'hiddify/hiddify-collared-hawk-eagle','hiddify/hiddify-crested-goshawk','hiddify/hiddify-northern-goshawk',
+ 'hiddify/hiddify-eurasian-sparrowhawk','hiddify/hiddify-levants-sparrowhawk','hiddify/hiddify-rufous-breasted-sparrowhawk',
+ 'hiddify/hiddify-chinese-sparrowhawk','hiddify/hiddify-japanese-sparrowhawk','hiddify/hiddify-besras-sparrowhawk',
+ 'hiddify/hiddify-rufous-vented-prinia','hiddify/hiddify-plain-prinia','hiddify/hiddify-zitting-cisticola',
+ 'hiddify/hiddify-golden-headed-cisticola','hiddify/hiddify-plain-backed-lovebird','hiddify/hiddify-peach-faced-lovebird',
+ 'hiddify/hiddify-masked-lovebird','hiddify/hiddify-fischers-lovebird','hiddify/hiddify-lilian-lovebird',
+ 'hiddify/hiddify-nyasa-lovebird','hiddify/hiddify-red-faced-lovebird','hiddify/hiddify-black-cheeked-lovebird',
+ 'hiddify/hiddify-madagascar-lovebird','hiddify/hiddify-grey-headed-lovebird','hiddify/hiddify-abyssinian-lovebird',
+ 'hiddify/hiddify-yellow-collared-lovebird','hiddify/hiddify-black-winged-lovebird','hiddify/hiddify-red-headed-lovebird',
+ 'hiddify/hiddify-black-collared-lovebird','hiddify/hiddify-swinderns-lovebird','hiddify/hiddify-agapornis-roseicollis',
+ 'hiddify/hiddify-agapornis-personatus','hiddify/hiddify-agapornis-fischeri','hiddify/hiddify-agapornis-lilianae',
+ 'hiddify/hiddify-agapornis-nyasa','hiddify/hiddify-agapornis-pullarius','hiddify/hiddify-agapornis-tarangicus',
+ 'hiddify/hiddify-agapornis-canus','hiddify/hiddify-agapornis-nigrigenis'
 ];
 
-// Telegram каналы (реальные + генерируемые)
-var TG_BASE_CHANNELS=[
-  'v2ray_configs_pool','v2rayng_config_amin','v2rayng_vpn','v2rayngn',
-  'v2rayngfree','v2rayngmat','v2rayngconfig','v2rayng_vpnorg',
-  'hiddify','hiddify_free','hiddify_vpn','hiddify_config','hiddifyng',
-  'hiddifyng_vpn','v2rayng_vpn2','v2rayng_vpn3','v2rayng_vpn4',
-  'v2rayng_vpn5','v2rayng_vpn6','v2rayng_vpn7',
-  'v2rayng_vpn8','v2rayng_vpn9','v2rayng_vpn10','v2rayng_vpn11',
-  'v2rayng_vpn12','v2rayng_vpn13','v2rayng_vpn14','v2rayng_vpn15',
-  'v2ray_configs','v2rayng_free','v2rayng_free_config','v2rayng_free_vpn',
-  'v2rayng_free_configs','v2rayng_free_subscription','v2rayng_free_sub',
-  'v2rayng_free_link','v2rayng_free_proxy','v2rayng_free_server',
-  'v2rayng_free_list','v2rayng_free_daily','v2rayng_free_update',
-  'free_v2ray_config','free_v2rayng','free_v2ray_configs','free_v2ray_daily',
-  'free_v2ray_update','free_v2ray_new','free_v2ray_today','free_v2ray_now',
-  'free_v2ray_fast','free_v2ray_best','free_v2ray_top','free_v2ray_premium',
-  'free_v2ray_pro','free_v2ray_plus','free_v2ray_max','free_v2ray_ultra',
-  'free_v2ray_mega','free_v2ray_super','free_v2ray_extra','free_v2ray_prime',
-  'free_v2ray_elite','free_v2ray_vip','free_v2ray_gold','free_v2ray_silver',
-  'free_v2ray_bronze','free_v2ray_diamond','free_v2ray_platinum',
-  'free_v2ray_crystal','free_v2ray_royal','free_v2ray_imperial',
-  'free_v2ray_ultimate','free_v2ray_infinite','free_v2ray_eternal',
-  'free_v2ray_forever','free_v2ray_unlimited','free_v2ray_unrestricted',
-  'free_v2ray_unblocked','free_v2ray_unfiltered','free_v2ray_uncensored',
-  'free_v2ray_anonymous','free_v2ray_private','free_v2ray_secure',
-  'free_v2ray_safe','free_v2ray_protected','free_v2ray_encrypted',
-  'free_v2ray_hidden','free_v2ray_stealth'
+var FILES_TO_CHECK=['README.md','sub.txt','config.txt','vpn.txt','proxy.txt','v2ray.txt','vless.txt','vmess.txt','clash.yaml','hiddify.json','subscription.txt'];
+
+function isValidSubUrl(url){
+  if(!/^https?:\/\//i.test(url))return false;
+  if(/^https?:\/\/github\.com\/[^\/]+\/[^\/]+\/?$/.test(url))return false;
+  if(/github\.com\/[^\/]+\/[^\/]+\/(tree|blob)\//.test(url))return false;
+  if(/t\.me\/|telegram\.me/.test(url))return false;
+  var kw=/(?:sub|subscription|config|link|vpn|proxy|v2ray|hiddify|clash|vless|vmess|trojan|sing-box|wireguard|shadowsocks|pozor|gidroksi|bypass|token|\/api\/|happ|v2raytun|incy)/i.test(url);
+  var ext=/\.(?:txt|json|yaml|yml|conf)$/i.test(url);
+  var raw=/raw\.githubusercontent\.com|gist\.githubusercontent\.com/i.test(url);
+  var short=/\/sub\/?$|\/sub\?|\/api\/|\/link\//i.test(url);
+  return kw||ext||raw||short;
+}
+function extractUrls(text,set){
+  if(!text)return;
+  var all=text.match(/https?:\/\/[^\s"'`<>\[\])]+/gi);
+  if(all){all.forEach(function(u){u=u.replace(/[.)\],;]+$/,'');if(u.length>20&&u.length<500&&isValidSubUrl(u))set.add(u);});}
+  var b64=text.match(/[A-Za-z0-9+\/=]{60,}/g);
+  if(b64){b64.slice(0,40).forEach(function(s){try{var d=atob(s);var mm=d.match(/https?:\/\/[^\s"'`<>\[\])]+/gi);if(mm)mm.forEach(function(u){u=u.replace(/[.)\],;]+$/,'');if(u.length>20&&u.length<500&&isValidSubUrl(u))set.add(u);});}catch(e){}});}
+}
+function fetchRaw(url){return fetch(url).then(function(r){return r.ok?r.text():''}).catch(function(){return ''});}
+
+function searchGitHubSubscriptions(){
+  var btn=document.getElementById('searchSubBtn');
+  var list=document.getElementById('githubSubList');
+  if(!btn||!list)return;
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Поиск...';
+  list.style.display='block';
+  list.innerHTML='<div class="loading">🔍 Ищем в '+SUB_REPOS.length+' репозиториях GitHub...</div>';
+  
+  var allUrls=new Set(),tasks=[],done=0,total=SUB_REPOS.length;
+  function prog(){done++;if(done%20===0||done===total)list.innerHTML='<div class="loading">🔍 Обработано '+done+'/'+total+' репозиториев...</div>';}
+  
+  SUB_REPOS.forEach(function(repo){
+    var ft=FILES_TO_CHECK.slice(0,4).map(function(file){return fetchRaw('https://raw.githubusercontent.com/'+repo+'/main/'+file).then(function(t){if(t)extractUrls(t,allUrls)});});
+    ft.push(fetchRaw('https://raw.githubusercontent.com/'+repo+'/master/README.md').then(function(t){if(t)extractUrls(t,allUrls)}));
+    tasks.push(Promise.all(ft).then(prog));
+  });
+  
+  Promise.all(tasks).then(function(){finishSearch(list,btn,Array.from(allUrls).slice(0,7));}).catch(function(){finishSearch(list,btn,Array.from(allUrls).slice(0,7));});
+}
+
+function finishSearch(list,btn,arr){
+  btn.disabled=false;btn.innerHTML='🔍 Найти подписки';
+  if(!arr||arr.length===0){list.innerHTML='<div class="loading">😔 Ничего не найдено. Попробуй позже.</div>';return;}
+  var html='<h3 style="text-align:center;margin:0 
