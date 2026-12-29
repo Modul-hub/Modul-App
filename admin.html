@@ -9,6 +9,14 @@
 body{background:#000;color:#fff;min-height:100vh;padding:20px}
 h1{font-size:20px;margin-bottom:6px}
 .sub{color:rgba(255,255,255,.5);font-size:13px;margin-bottom:20px}
+
+/* Табы */
+.tabs{display:flex;gap:8px;margin-bottom:20px}
+.tab{flex:1;padding:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:10px;color:rgba(255,255,255,.7);font-size:14px;font-weight:bold;cursor:pointer;transition:all .3s;text-align:center}
+.tab.active{background:rgba(100,180,255,.2);border-color:#64b4ff;color:#64b4ff}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
 .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px;margin-bottom:14px}
 .card.editing{border-color:#4ade80;background:rgba(74,222,128,.08)}
 .card.ann-active{border-color:#fbbf24;background:rgba(251,191,36,.08)}
@@ -28,7 +36,6 @@ button{width:100%;margin-top:12px;padding:14px;border:none;border-radius:12px;fo
 .status{font-size:13px;margin-top:10px;min-height:18px}
 .ok{color:#4ade80}.err{color:#ff6464}
 h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
-.edit-mode-title{color:#4ade80}
 .switch{display:flex;align-items:center;gap:10px;margin:10px 0}
 .switch input{width:auto;margin:0}
 .switch label{margin:0;font-size:14px;color:#fff;cursor:pointer}
@@ -36,36 +43,35 @@ h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
 .ann-preview .icon{font-size:36px;margin-bottom:8px}
 .ann-preview .title{font-size:16px;font-weight:bold;color:#64b4ff;margin-bottom:8px}
 .ann-preview .msg{font-size:14px;color:rgba(255,255,255,.9);white-space:pre-wrap}
+.ann-list-item{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px;margin-bottom:8px}
+.ann-list-item.active{border-color:#fbbf24;background:rgba(251,191,36,.08)}
+.ann-list-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ann-list-title{font-weight:bold;color:#64b4ff;font-size:14px}
+.ann-list-status{font-size:11px;padding:4px 8px;border-radius:6px}
+.ann-list-status.show{background:rgba(74,222,128,.2);color:#4ade80}
+.ann-list-status.hide{background:rgba(255,100,100,.2);color:#ff6464}
+.ann-list-msg{font-size:13px;color:rgba(255,255,255,.7);margin-bottom:8px;white-space:pre-wrap}
+.ann-list-actions{display:flex;gap:6px}
+.ann-list-actions button{width:auto;padding:6px 12px;font-size:12px;margin:0}
 </style>
 </head>
 <body>
 <h1>⚙️ Modul Admin</h1>
-<p class="sub">Обновление прокси, подписок и объявлений</p>
+<p class="sub">Управление приложением</p>
 
 <div class="card">
 <label>GitHub Token (вводишь один раз, сохранится)</label>
 <input type="password" id="token" placeholder="ghp_xxxxx">
 </div>
 
-<!-- 📢 ОБЪЯВЛЕНИЯ -->
-<div class="card" id="annCard">
-<h2>📢 Объявление для пользователей</h2>
-<div class="switch">
-<input type="checkbox" id="annShow">
-<label for="annShow">Показывать объявление при входе в приложение</label>
-</div>
-<label>Заголовок</label>
-<input type="text" id="annTitle" placeholder="🆕 Новое обновление!">
-<label>Сообщение</label>
-<textarea id="annMessage" placeholder="Добавлено 5 новых MTProto прокси и 3 подписки..."></textarea>
-<label>Уникальный ID (любое слово/число — меняй при каждом новом объявлении)</label>
-<input type="text" id="annId" placeholder="2026-12-29-v1">
-<button class="save" onclick="saveAnnouncement()">💾 Сохранить объявление</button>
-<button class="add" onclick="previewAnn()" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3)">👁️ Предпросмотр</button>
-<div id="annPreview" style="display:none"></div>
+<!-- ТАБЫ -->
+<div class="tabs">
+<div class="tab active" onclick="switchTab('content')">📦 Прокси и Подписки</div>
+<div class="tab" onclick="switchTab('announcements')">📢 Объявления</div>
 </div>
 
-<!-- ➕ ПРОКСИ -->
+<!-- ТАБ 1: ПРОКСИ И ПОДПИСКИ -->
+<div id="tab-content" class="tab-content active">
 <div class="card" id="proxyCard">
 <h2 id="proxyTitle">➕ Добавить Telegram Proxy</h2>
 <label>Название</label>
@@ -78,7 +84,6 @@ h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
 <button class="cancel" id="pCancel" onclick="cancelEdit('proxy')" style="display:none">Отмена редактирования</button>
 </div>
 
-<!-- ➕ ПОДПИСКИ -->
 <div class="card" id="subCard">
 <h2 id="subTitle">➕ Добавить Subscription</h2>
 <label>Название</label>
@@ -89,7 +94,6 @@ h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
 <button class="cancel" id="sCancel" onclick="cancelEdit('sub')" style="display:none">Отмена редактирования</button>
 </div>
 
-<!-- 📋 СПИСКИ -->
 <div class="card">
 <h2>📋 Telegram Proxy</h2>
 <div id="proxyList">Загрузка...</div>
@@ -99,13 +103,39 @@ h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
 <h2>📋 Subscription</h2>
 <div id="subList">Загрузка...</div>
 </div>
+</div>
+
+<!-- ТАБ 2: ОБЪЯВЛЕНИЯ -->
+<div id="tab-announcements" class="tab-content">
+<div class="card" id="annCard">
+<h2>➕ Новое объявление</h2>
+<div class="switch">
+<input type="checkbox" id="annShow">
+<label for="annShow">Показывать при входе в приложение</label>
+</div>
+<label>Заголовок</label>
+<input type="text" id="annTitle" placeholder="🆕 Новое обновление!">
+<label>Сообщение</label>
+<textarea id="annMessage" placeholder="Добавлено 5 новых MTProto прокси..."></textarea>
+<label>Уникальный ID (меняй при каждом новом объявлении)</label>
+<input type="text" id="annId" placeholder="2026-12-29-v1">
+<button class="save" onclick="saveAnnouncement()">💾 Сохранить объявление</button>
+<button class="add" onclick="previewAnn()" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3)">👁️ Предпросмотр</button>
+<div id="annPreview" style="display:none"></div>
+</div>
+
+<div class="card">
+<h2>📋 Все объявления</h2>
+<div id="annList">Загрузка...</div>
+</div>
+</div>
 
 <div class="status" id="status"></div>
 
 <script>
 var OWNER='Modul-hub', REPO='Modul-App', FILE='data.json';
 var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+FILE;
-var data={telegram_proxy:[],subscriptions:[],announcement:{show:false,title:'',message:'',id:''}};
+var data={telegram_proxy:[],subscriptions:[],announcements:[]};
 var sha='';
 var editMode={proxy:null,sub:null};
 
@@ -115,12 +145,19 @@ token.addEventListener('input',function(){localStorage.setItem('gh_token',this.v
 
 function msg(t,ok){var s=document.getElementById('status');s.innerText=t;s.className='status '+(ok?'ok':'err');setTimeout(function(){s.innerText='';},4000);}
 
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+  document.querySelectorAll('.tab-content').forEach(function(t){t.classList.remove('active')});
+  event.target.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
 function load(){
   if(!token.value){msg('Введи GitHub Token',0);return;}
   fetch(API,{headers:{'Authorization':'Bearer '+token.value,'Accept':'application/vnd.github+json'}})
   .then(function(r){return r.json();})
   .then(function(j){
-    if(j.content){sha=j.sha;data=JSON.parse(decodeURIComponent(escape(atob(j.content))));render();msg('Загружено ✅',1);}
+    if(j.content){sha=j.sha;data=JSON.parse(decodeURIComponent(escape(atob(j.content))));if(!data.announcements)data.announcements=[];render();msg('Загружено ✅',1);}
     else msg('Ошибка: '+(j.message||'нет доступа'),0);
   })
   .catch(function(e){msg('Ошибка сети: '+e,0);});
@@ -139,14 +176,31 @@ function render(){
   });
   document.getElementById('subList').innerHTML=sh||'<div style="color:rgba(255,255,255,.4);font-size:13px">Пусто</div>';
 
-  // Объявление
-  var ann=data.announcement||{show:false,title:'',message:'',id:''};
-  document.getElementById('annShow').checked=ann.show;
-  document.getElementById('annTitle').value=ann.title||'';
-  document.getElementById('annMessage').value=ann.message||'';
-  document.getElementById('annId').value=ann.id||'';
-  if(ann.show){document.getElementById('annCard').classList.add('ann-active')}
-  else{document.getElementById('annCard').classList.remove('ann-active')}
+  renderAnnouncements();
+}
+
+function renderAnnouncements(){
+  var html='';
+  var anns=data.announcements||[];
+  if(anns.length===0){
+    html='<div style="color:rgba(255,255,255,.4);font-size:13px">Нет объявлений</div>';
+  } else {
+    anns.forEach(function(a,i){
+      html+='<div class="ann-list-item '+(a.show?'active':'')+'">';
+      html+='<div class="ann-list-header">';
+      html+='<span class="ann-list-title">'+(a.title||'Без заголовка')+'</span>';
+      html+='<span class="ann-list-status '+(a.show?'show':'hide')+'">'+(a.show?'🟢 Активно':'⚫ Скрыто')+'</span>';
+      html+='</div>';
+      html+='<div class="ann-list-msg">'+(a.message||'')+'</div>';
+      html+='<div style="font-size:11px;color:rgba(255,255,255,.4);margin-bottom:8px">ID: '+a.id+'</div>';
+      html+='<div class="ann-list-actions">';
+      html+='<button class="edit" onclick="editAnn('+i+')">✏️</button>';
+      html+='<button class="del" onclick="delAnn('+i+')">🗑️ Удалить</button>';
+      html+='</div>';
+      html+='</div>';
+    });
+  }
+  document.getElementById('annList').innerHTML=html;
 }
 
 function save(){
@@ -163,15 +217,43 @@ function save(){
 
 function saveAnnouncement(){
   if(!token.value){msg('Введи GitHub Token',0);return;}
-  data.announcement={
-    show:document.getElementById('annShow').checked,
-    title:document.getElementById('annTitle').value.trim(),
-    message:document.getElementById('annMessage').value.trim(),
-    id:document.getElementById('annId').value.trim()||Date.now().toString()
-  };
-  if(!data.announcement.title&&!data.announcement.message){msg('Заполни заголовок или сообщение',0);return;}
+  var title=document.getElementById('annTitle').value.trim();
+  var message=document.getElementById('annMessage').value.trim();
+  var id=document.getElementById('annId').value.trim()||Date.now().toString();
+  var show=document.getElementById('annShow').checked;
+  if(!title&&!message){msg('Заполни заголовок или сообщение',0);return;}
+  
+  var ann={show:show,title:title,message:message,id:id};
+  
+  // Проверяем, есть ли уже такое объявление (редактирование)
+  var existingIndex=data.announcements.findIndex(function(a){return a.id===id});
+  if(existingIndex>=0){
+    data.announcements[existingIndex]=ann;
+    msg('Объявление обновлено ✅',1);
+  } else {
+    data.announcements.push(ann);
+    msg('Объявление добавлено ✅',1);
+  }
+  
   render();save();
-  msg('Объявление сохранено ✅',1);
+  clearAnnForm();
+}
+
+function editAnn(i){
+  var a=data.announcements[i];
+  document.getElementById('annShow').checked=a.show;
+  document.getElementById('annTitle').value=a.title||'';
+  document.getElementById('annMessage').value=a.message||'';
+  document.getElementById('annId').value=a.id||'';
+  document.getElementById('annCard').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function delAnn(i){
+  if(confirm('Удалить объявление "'+data.announcements[i].title+'"?')){
+    data.announcements.splice(i,1);
+    render();save();
+    msg('Объявление удалено ✅',1);
+  }
 }
 
 function previewAnn(){
@@ -180,6 +262,14 @@ function previewAnn(){
   var message=document.getElementById('annMessage').value||'Без текста';
   p.style.display='block';
   p.innerHTML='<div class="ann-preview"><div class="icon">📢</div><div class="title">'+title+'</div><div class="msg">'+message+'</div></div>';
+}
+
+function clearAnnForm(){
+  document.getElementById('annShow').checked=false;
+  document.getElementById('annTitle').value='';
+  document.getElementById('annMessage').value='';
+  document.getElementById('annId').value='';
+  document.getElementById('annPreview').style.display='none';
 }
 
 function saveProxy(){
