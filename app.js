@@ -3,9 +3,9 @@ var RAW_URL='https://raw.githubusercontent.com/Modul-hub/Modul-App/main/data.jso
 var appData=null,lastUpdateTime=null,isLoading=false,currentFilter='all';
 
 function showScreen(id){var s=document.getElementById('mainScreen');if(s)s.style.display='none';var f=document.getElementById('footer');if(f)f.style.display='none';var scr=document.getElementById(id);if(scr)scr.classList.add('active')}
-function goBack(){['proxyScreen','subscriptionScreen','aboutScreen','privacyScreen'].forEach(function(i){var e=document.getElementById(i);if(e)e.classList.remove('active')});var s=document.getElementById('mainScreen');if(s)s.style.display='block';var f=document.getElementById('footer');if(f)f.style.display='flex'}
+function goBack(){['proxyScreen','subscriptionScreen','aboutScreen','privacyScreen'].forEach(function(i){var e=document.getElementById(i);if(e)e.classList.remove('active')});var s=document.getElementById('mainScreen');if(s)s.style.display='block';var f=document.getElementById('footer');if(f)f.style.display='flex';checkAnnouncement()}
 function decodeBase64(str){try{var b=atob(str.replace(/\n/g,''));var u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder('utf-8').decode(u)}catch(e){return str}}
-function finish(type){lastUpdateTime=new Date();if(type==='proxy')renderProxies();else renderSubs();updateLastUpdateText(type);isLoading=false}
+function finish(type){lastUpdateTime=new Date();if(type==='proxy')renderProxies();else renderSubs();updateLastUpdateText(type);isLoading=false;checkAnnouncement()}
 function handleError(type){isLoading=false;if(appData){if(type==='proxy')renderProxies();else renderSubs();updateLastUpdateText(type,true)}else{if(type==='proxy')document.getElementById('proxyList').innerHTML='<div class="loading">❌ Ошибка загрузки</div>';else document.getElementById('subscriptionList').innerHTML='<div class="loading">❌ Ошибка загрузки</div>'}}
 function autoRefresh(type){if(isLoading)return;isLoading=true;fetch(API_URL+'&='+Date.now()).then(function(r){return r.json()}).then(function(d){if(d.content){appData=JSON.parse(decodeBase64(d.content));finish(type)}else{throw new Error('no content')}}).catch(function(){fetch(RAW_URL+'?t='+Date.now()).then(function(r){return r.json()}).then(function(d){appData=d;finish(type)}).catch(function(){handleError(type)})})}
 function updateLastUpdateText(type,isError){var el=document.getElementById(type==='proxy'?'lastUpdateProxy':'lastUpdateSub');if(!el)return;if(isError){el.innerText='⚠️ Не удалось обновить';el.style.color='rgba(255,200,100,0.7)';return}if(!lastUpdateTime){el.innerText='';return}var diff=Math.floor((new Date()-lastUpdateTime)/1000);var t='';if(diff<5)t='Обновлено: только что';else if(diff<60)t='Обновлено: '+diff+' сек назад';else if(diff<3600)t='Обновлено: '+Math.floor(diff/60)+' мин назад';else t='Обновлено: '+Math.floor(diff/3600)+' ч назад';el.innerText=t;el.style.color='rgba(255,255,255,0.4)'}
@@ -17,7 +17,28 @@ function renderSubs(){if(!appData||!appData.subscriptions){document.getElementBy
 function openLink(link){var tg=link;if(link.indexOf('https://t.me/proxy')===0)tg=link.replace('https://t.me/proxy','tg://proxy');else if(link.indexOf('http://t.me/proxy')===0)tg=link.replace('http://t.me/proxy','tg://proxy');else if(link.indexOf('https://t.me/webproxy')===0)tg=link.replace('https://t.me/webproxy','tg://webproxy');else if(link.indexOf('http://t.me/webproxy')===0)tg=link.replace('http://t.me/webproxy','tg://webproxy');else if(link.indexOf('https://t.me/socks')===0)tg=link.replace('https://t.me/socks','tg://socks');else if(link.indexOf('http://t.me/socks')===0)tg=link.replace('http://t.me/socks','tg://socks');if(tg.indexOf('tg://')===0)window.location.href=tg;else window.open(link,'_blank')}
 function copyLink(el,link){navigator.clipboard.writeText(link).then(function(){el.classList.add('copied');var n=el.querySelector('.item-name').innerText,t=el.querySelector('.tag-copy')||el.querySelector('.tag-github'),ot=t?t.innerText:'';if(el.querySelector('.item-name'))el.querySelector('.item-name').innerText='✅ Скопировано!';if(t)t.innerText='✔ Готово';var toastEl=document.getElementById('toast');toastEl.innerText='✅ Ссылка скопирована!';toastEl.classList.add('show');setTimeout(function(){el.classList.remove('copied');if(el.querySelector('.item-name'))el.querySelector('.item-name').innerText=n;if(t)t.innerText=ot;toastEl.classList.remove('show')},2000)}).catch(function(){var a=document.createElement('textarea');a.value=link;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);alert('✅ Ссылка скопирована!\n\n'+link)})}
 function toast(text){var t=document.getElementById('toast');t.innerText=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)}
-function checkAnnouncement(){if(!appData)return;var anns=[];if(appData.announcements&&Array.isArray(appData.announcements))anns=appData.announcements.filter(function(a){return a.show});if(anns.length===0&&appData.announcement&&appData.announcement.show)anns=[appData.announcement];if(anns.length===0)return;var ann=anns[anns.length-1];if(!ann.title&&!ann.message)return;var seen=localStorage.getItem('ann_seen');if(seen===ann.id)return;document.getElementById('annTitle').innerText=ann.title||'Объявление';document.getElementById('annMessage').innerText=ann.message||'';document.getElementById('announcementOverlay').classList.add('show');document.getElementById('annClose').onclick=function(){document.getElementById('announcementOverlay').classList.remove('show');localStorage.setItem('ann_seen',ann.id)}}
+
+// === ДОСКА ОБЪЯВЛЕНИЙ (показывает последнее активное объявление прямо на главном экране) ===
+function checkAnnouncement(){
+  if(!appData)return;
+  var card=document.getElementById('announcementCard');
+  if(!card)return;
+  var anns=[];
+  if(appData.announcements&&Array.isArray(appData.announcements))
+    anns=appData.announcements.filter(function(a){return a.show});
+  if(appData.announcement&&appData.announcement.show){
+    var exists=anns.some(function(a){return a.id===appData.announcement.id});
+    if(!exists)anns.push(appData.announcement);
+  }
+  if(anns.length===0){card.style.display='none';return;}
+  // сортируем по id (id = дата-время) и берём самое свежее
+  anns.sort(function(a,b){return a.id<b.id?-1:1});
+  var ann=anns[anns.length-1];
+  if(!ann.title&&!ann.message){card.style.display='none';return;}
+  document.getElementById('annCardTitle').innerText=ann.title||'Объявление';
+  document.getElementById('annCardMsg').innerText=ann.message||'';
+  card.style.display='block';
+}
 
 // === 200 ИСТОЧНИКОВ ===
 var SUB_REPOS=[
@@ -132,19 +153,14 @@ function searchGitHubSubscriptions(){
   var btn=document.getElementById('searchSubBtn');
   var list=document.getElementById('githubSubList');
   if(!btn||!list)return;
-  
   list.innerHTML='';
   btn.disabled=true;
   btn.innerHTML='<span class="spinner"></span>Поиск...';
   list.style.display='block';
-  
   var repos=shuffle(SUB_REPOS);
   var allUrls=new Set(),tasks=[],done=0,total=repos.length;
-  
   list.innerHTML='<div class="loading">🔍 Ищем в '+repos.length+' репозиториях GitHub...</div>';
-  
   function prog(){done++;if(done%20===0||done===total)list.innerHTML='<div class="loading">🔍 Обработано '+done+'/'+total+'...</div>';}
-  
   repos.forEach(function(repo){
     var files=shuffle(ALL_FILES).slice(0,4);
     var ft=files.map(function(file){
@@ -153,12 +169,7 @@ function searchGitHubSubscriptions(){
     ft.push(fetchRaw('https://raw.githubusercontent.com/'+repo+'/master/README.md').then(function(t){if(t)extractUrls(t,allUrls)}));
     tasks.push(Promise.all(ft).then(prog));
   });
-  
-  Promise.all(tasks).then(function(){
-    finishSearch(list,btn,Array.from(allUrls).slice(0,7));
-  }).catch(function(){
-    finishSearch(list,btn,Array.from(allUrls).slice(0,7));
-  });
+  Promise.all(tasks).then(function(){finishSearch(list,btn,Array.from(allUrls).slice(0,7))}).catch(function(){finishSearch(list,btn,Array.from(allUrls).slice(0,7))});
 }
 
 function finishSearch(list,btn,arr){
@@ -197,5 +208,4 @@ document.addEventListener('click',function(e){
 
 setTimeout(function(){
   var sp=document.getElementById('splashScreen');
-  if(sp){sp.classList.add('hide');setTimeout(function(){sp.style.display='none';checkAnnouncement()},600)}
-},2200);
+  if(sp){sp.classList.add('hide');setTimeou
