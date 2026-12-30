@@ -105,7 +105,7 @@ h2{font-size:16px;margin-bottom:10px;color:rgba(255,255,255,.85)}
 <h2>➕ Новое объявление</h2>
 <div class="switch">
 <input type="checkbox" id="annShow">
-<label for="annShow">Показывать при входе в приложение</label>
+<label for="annShow">Показывать на главном экране</label>
 </div>
 <label>Заголовок</label>
 <input type="text" id="annTitle" placeholder="🆕 Новое обновление!">
@@ -223,9 +223,7 @@ function saveAnnouncement(){
   var message=document.getElementById('annMessage').value.trim();
   var show=document.getElementById('annShow').checked;
   if(!title&&!message){msg('Заполни заголовок или сообщение',0);return;}
-  
   var ann={show:show,title:title,message:message,id:generateId()};
-  
   var existingIndex=data.announcements.findIndex(function(a){return a.id===ann.id});
   if(existingIndex>=0){
     data.announcements[existingIndex]=ann;
@@ -234,10 +232,8 @@ function saveAnnouncement(){
     data.announcements.push(ann);
     msg('Объявление добавлено ✅ (ID: '+ann.id+')',1);
   }
-  
-  // Для старых версий приложения — сохраняем в одиночное поле
+  // для совместимости со старыми версиями — дублируем в одиночное поле
   data.announcement=ann;
-  
   render();save();
   clearAnnForm();
 }
