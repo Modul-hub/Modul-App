@@ -36,11 +36,9 @@ jobs:
         run: |
           mkdir -p www
           for f in index.html data.json app.js admin.html; do
-            if [ -f "$f" ]; then cp "$f" www/; echo "copied $f"; else echo "skip $f (not found)"; fi
+            if [ -f "$f" ]; then cp "$f" www/; echo "copied $f"; else echo "skip $f"; fi
           done
           [ -f logo.png ] && cp logo.png www/ || echo "no logo.png"
-          echo "=== www contents ==="
-          ls -la www
 
       - name: Install dependencies
         run: npm install
@@ -59,9 +57,6 @@ jobs:
               cp ic_launcher.png android/app/src/main/res/$folder/ic_launcher.png
               cp ic_launcher.png android/app/src/main/res/$folder/ic_launcher_round.png
             done
-            echo "icon set"
-          else
-            echo "no ic_launcher.png, using default"
           fi
 
       - name: Build release APK
@@ -69,7 +64,6 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease
-          echo "=== release outputs ==="
           ls -la app/build/outputs/apk/release/
 
       - name: Sign APK
@@ -81,26 +75,41 @@ jobs:
           KS_KEYPASS: ${{ secrets.KEY_PASSWORD }}
         run: |
           printf '%s' "$KS_B64" | base64 -d > /tmp/modul-app.keystore
-          echo "=== keystore size ==="
           ls -la /tmp/modul-app.keystore
 
           UNSIGNED=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
           echo "=== unsigned: $UNSIGNED ==="
 
-          APKSIGNER=$(which apksigner 2>/dev/null)
-          if [ -z "$APKSIGNER" ]; then
-            APKSIGNER=$(find "$ANDROID_HOME" -name apksigner -type f 2>/dev/null | head -1)
-          fi
-          if [ -z "$APKSIGNER" ]; then
-            APKSIGNER=$(find /usr/local/lib/android -name apksigner -type f 2>/dev/null | head -1)
-          fi
-          if [ -z "$APKSIGNER" ]; then
-            APKSIGNER=$(find / -name apksigner -type f 2>/dev/null | head -1)
-          fi
-          echo "=== apksigner at: $APKSIGNER ==="
+          APKSIGNER=""
+          ZIPALIGN=""
+          for SDK in "$ANDROID_HOME" "$ANDROID_SDK_ROOT" "/usr/local/lib/android/sdk" "/opt/android-sdk"; do
+            if [ -n "$SDK" ] && [ -d "$SDK/build-tools" ]; then
+              BT=$(find "$SDK/build-tools" -maxdepth 1 -type d 2>/dev/null | sort -V | tail -1)
+              if [ -x "$BT/apksigner" ] && [ -x "$BT/zipalign" ]; then
+                APKSIGNER="$BT/apksigner"
+                ZIPALIGN="$BT/zipalign"
+                break
+              fi
+            fi
+          done
 
-          ZIPALIGN=$(dirname "$APKSIGNER")/zipalign
-          echo "=== zipalign at: $ZIPALIGN ==="
+          if [ -z "$APKSIGNER" ]; then
+            APKSIGNER=$(find /usr /opt "$HOME" -name apksigner -type f 2>/dev/null | head -1) || true
+            if [ -n "$APKSIGNER" ]; then
+              ZIPALIGN=$(dirname "$APKSIGNER")/zipalign
+            fi
+          fi
+
+          echo "=== apksigner: $APKSIGNER ==="
+          echo "=== zipalign: $ZIPALIGN ==="
+
+          if [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
+            echo "installing build-tools"
+            yes | sdkmanager "build-tools;34.0.0" || true
+            APKSIGNER=$(find /usr/local/lib/android -name apksigner -type f 2>/dev/null | head -1) || true
+            ZIPALIGN=$(dirname "$APKSIGNER")/zipalign
+            echo "=== after install: $APKSIGNER ==="
+          fi
 
           "$ZIPALIGN" -f -p 4 "$UNSIGNED" /tmp/aligned.apk
 
@@ -113,7 +122,6 @@ jobs:
             /tmp/aligned.apk
 
           cp /tmp/signed.apk app/build/outputs/apk/release/app-release.apk
-          echo "=== verify ==="
           "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
 
       - name: Upload to Release
