@@ -20,68 +20,56 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Create Capacitor config
+      - name: Create www folder and config
         run: |
+          mkdir -p www
+          cp index.html www/ 2>/dev/null || echo "No index.html"
+          cp app.js www/ 2>/dev/null || echo "No app.js"
+          cp logo.png www/ 2>/dev/null || echo "No logo.png"
           cat > capacitor.config.json << 'EOF'
           {
             "appId": "com.modul.app",
             "appName": "Modul App",
-            "webDir": "www",
-            "bundledWebRuntime": false
+            "webDir": "www"
           }
           EOF
 
-      - name: Prepare www folder
-        run: |
-          mkdir -p www
-          [ -f index.html ] && cp index.html www/ || true
-          [ -f app.js ] && cp app.js www/ || true
-          [ -f logo.png ] && cp logo.png www/ || true
-          [ -f data.json ] && cp data.json www/ || true
-          [ -f style.css ] && cp style.css www/ || true
-          ls -la www
-
-      - name: Install dependencies
+      - name: Install Capacitor
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
 
-      - name: Add Android platform
-        run: npx cap add android || true
-
-      - name: Sync Android
-        run: npx cap sync android
-
-      - name: Decode keystore to android folder
+      - name: Add and sync Android
         run: |
-          printf '%s' '${{ secrets.KEYSTORE_BASE64 }}' | base64 -d > android/modul-app.keystore
-          ls -la android/
+          npx cap add android 2>/dev/null || true
+          npx cap sync android
 
-      - name: Create signing.properties
+      - name: Decode keystore
         run: |
-          cat > android/signing.properties << 'EOF'
-          storeFile=modul-app.keystore
-          storePassword=${{ secrets.KEYSTORE_PASSWORD }}
-          keyAlias=${{ secrets.KEY_ALIAS }}
-          keyPassword=${{ secrets.KEY_PASSWORD }}
-          EOF
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/modul-app.keystore
+          ls -la android/app/
 
-      - name: Build Release APK
+      - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease -PsigningProperties=signing.properties
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=app/modul-app.keystore \
+            -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }} \
+            -Pandroid.injected.signing.key.alias=${{ secrets.KEY_ALIAS }} \
+            -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }}
 
-      - name: Check APK exists
-        run: |
-          ls -la android/app/build/outputs/apk/release/ || echo "APK not found"
-          find android -name "*.apk" -type f
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: android/app/build/outputs/apk/release/*.apk
 
-      - name: Upload to Release
+      - name: Create Release
         uses: softprops/action-gh-release@v1
         with:
           tag_name: v${{ github.run_number }}
-          files: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          files: android/app/build/outputs/apk/release/app-release.apk
           name: Modul App v${{ github.run_number }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
