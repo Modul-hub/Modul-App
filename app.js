@@ -18,6 +18,16 @@ function openLink(link){var tg=link;if(link.indexOf('https://t.me/proxy')===0)tg
 function copyLink(el,link){navigator.clipboard.writeText(link).then(function(){el.classList.add('copied');var n=el.querySelector('.item-name').innerText,t=el.querySelector('.tag-copy')||el.querySelector('.tag-github'),ot=t?t.innerText:'';if(el.querySelector('.item-name'))el.querySelector('.item-name').innerText='✅ Скопировано!';if(t)t.innerText='✔ Готово';var toastEl=document.getElementById('toast');toastEl.innerText='✅ Ссылка скопирована!';toastEl.classList.add('show');setTimeout(function(){el.classList.remove('copied');if(el.querySelector('.item-name'))el.querySelector('.item-name').innerText=n;if(t)t.innerText=ot;toastEl.classList.remove('show')},2000)}).catch(function(){var a=document.createElement('textarea');a.value=link;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);alert('✅ Ссылка скопирована!\n\n'+link)})}
 function toast(text){var t=document.getElementById('toast');t.innerText=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)}
 
+// === ЗАГРУЗКА ДАННЫХ ПРИ СТАРТЕ (только для объявлений) ===
+function loadAnnouncementOnly(){
+  fetch(API_URL+'&='+Date.now()).then(function(r){return r.json()}).then(function(d){
+    if(d.content){appData=JSON.parse(decodeBase64(d.content));checkAnnouncement();}
+    else{throw new Error('no content')}
+  }).catch(function(){
+    fetch(RAW_URL+'?t='+Date.now()).then(function(r){return r.json()}).then(function(d){appData=d;checkAnnouncement();}).catch(function(){});
+  });
+}
+
 // === ДОСКА ОБЪЯВЛЕНИЙ НА ГЛАВНОМ ЭКРАНЕ ===
 function checkAnnouncement(){
   if(!appData)return;
@@ -200,12 +210,4 @@ document.addEventListener('click',function(e){
     return;
   }
   var f=e.target.closest('[data-filter]');if(f){filterProxies(f.getAttribute('data-filter'),f);return}
-  var p=e.target.closest('[data-ping]');if(p){e.stopPropagation();testPing(p,p.getAttribute('data-ping'));return}
-  var c=e.target.closest('[data-copy]');if(c){copyLink(c,c.getAttribute('data-copy'));return}
-  var l=e.target.closest('[data-link]');if(l){openLink(l.getAttribute('data-link'));return}
-});
-
-setTimeout(function(){
-  var sp=document.getElementById('splashScreen');
-  if(sp){sp.classList.add('hide');setTimeout(function(){sp.style.display='none';checkAnnouncement()},600)}
-},2200);
+  var p=e.target.closest('[data-ping]');if(p){e.sto
