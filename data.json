@@ -93,11 +93,18 @@
       "link": "https://raw.githubusercontent.com/Korol5028/sub-aggregator/main/output/xray.json#SUB-AGGREGATOR"
     }
   ],
-  "announcements": [],
+  "announcements": [
+    {
+      "show": true,
+      "title": "🔥 Тест",
+      "message": "✅ Обновили MTProto и WEB-Proxy",
+      "id": "2026-12-31-0022"
+    }
+  ],
   "announcement": {
     "show": true,
-    "title": "🆕 Новое объявления",
-    "message": "🔥 Добавили новые MTProto и WEB-Proxy",
-    "id": "2026-12-30-2317"
+    "title": "🔥 Тест",
+    "message": "✅ Обновили MTProto и WEB-Proxy",
+    "id": "2026-12-31-0022"
   }
 }
