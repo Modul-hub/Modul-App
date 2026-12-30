@@ -52,11 +52,20 @@ jobs:
       - name: Set Custom App Icon
         run: |
           if [ -f ic_launcher.png ]; then
+            rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+            rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+            for folder in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              rm -f android/app/src/main/res/$folder/ic_launcher_background.png
+              rm -f android/app/src/main/res/$folder/ic_launcher_foreground.png
+            done
             for folder in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
               mkdir -p android/app/src/main/res/$folder
               cp ic_launcher.png android/app/src/main/res/$folder/ic_launcher.png
               cp ic_launcher.png android/app/src/main/res/$folder/ic_launcher_round.png
             done
+            echo "icon applied"
+          else
+            echo "no ic_launcher.png"
           fi
 
       - name: Build release APK
