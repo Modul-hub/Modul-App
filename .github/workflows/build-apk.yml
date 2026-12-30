@@ -32,7 +32,7 @@ jobs:
             "server": { "androidScheme": "https" }
           }' > capacitor.config.json
 
-      - name: Prepare web assets
+      - name: Prepare web assets (заставка)
         run: |
           mkdir -p www
           for f in index.html data.json app.js admin.html; do
@@ -40,9 +40,9 @@ jobs:
           done
           if [ -f logo.png ]; then
             cp logo.png www/
-            echo "=== SPLASH (заставка): logo.png -> www/logo.png ==="
+            echo "=== SPLASH (заставка): logo.png ==="
           else
-            echo "NO logo.png for splash"
+            echo "NO logo.png"
           fi
 
       - name: Install dependencies
@@ -54,38 +54,37 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync
 
-      - name: Set Custom App Icon
+      - name: Set App Icon (рабочий стол)
         run: |
           echo "=== png in root ==="
           ls -la *.png 2>/dev/null || echo "no png"
 
-          if [ -f logo.png ]; then
-            SRC=logo.png
-          elif [ -f ic_launcher.png ]; then
+          if [ -f ic_launcher.png ]; then
             SRC=ic_launcher.png
           else
-            SRC=""
+            echo "NO ic_launcher.png - using default"
+            exit 0
           fi
 
-          if [ -n "$SRC" ]; then
-            echo "=== HOME SCREEN ICON: $SRC ==="
-            echo "md5: $(md5sum "$SRC" | cut -d' ' -f1)"
-            rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-            rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-            for folder in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
-              rm -f android/app/src/main/res/$folder/ic_launcher_background.png
-              rm -f android/app/src/main/res/$folder/ic_launcher_foreground.png
-            done
-            for folder in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
-              mkdir -p android/app/src/main/res/$folder
-              cp "$SRC" android/app/src/main/res/$folder/ic_launcher.png
-              cp "$SRC" android/app/src/main/res/$folder/ic_launcher_round.png
-            done
-            echo "=== written ==="
-            ls -la android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-          else
-            echo "NO ICON FILE FOUND"
-          fi
+          echo "=== HOME SCREEN ICON: $SRC ==="
+          echo "md5: $(md5sum "$SRC" | cut -d' ' -f1)"
+
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+
+          for folder in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            rm -f android/app/src/main/res/$folder/ic_launcher_background.png
+            rm -f android/app/src/main/res/$folder/ic_launcher_foreground.png
+          done
+
+          for folder in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p android/app/src/main/res/$folder
+            cp "$SRC" android/app/src/main/res/$folder/ic_launcher.png
+            cp "$SRC" android/app/src/main/res/$folder/ic_launcher_round.png
+          done
+
+          echo "=== written ==="
+          ls -la android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
 
       - name: Build release APK
         working-directory: android
