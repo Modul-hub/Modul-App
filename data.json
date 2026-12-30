@@ -93,12 +93,5 @@
       "link": "https://raw.githubusercontent.com/Korol5028/sub-aggregator/main/output/xray.json#SUB-AGGREGATOR"
     }
   ],
-  "announcements": [
-    {
-      "show": true,
-      "title": "🆕 Новое обновление",
-      "message": "✅ Обновили список Telegram Proxy! \n🔥 Время подключиться к новому списку",
-      "id": "2026-12-30-2131"
-    }
-  ]
+  "announcements": []
 }
