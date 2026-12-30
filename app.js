@@ -18,7 +18,7 @@ function openLink(link){var tg=link;if(link.indexOf('https://t.me/proxy')===0)tg
 function copyLink(el,link){navigator.clipboard.writeText(link).then(function(){el.classList.add('copied');var n=el.querySelector('.item-name').innerText,t=el.querySelector('.tag-copy')||el.querySelector('.tag-github'),ot=t?t.innerText:'';if(el.querySelector('.item-name'))el.querySelector('.item-name').innerText='✅ Скопировано!';if(t)t.innerText='✔ Готово';var toastEl=document.getElementById('toast');toastEl.innerText='✅ Ссылка скопирована!';toastEl.classList.add('show');setTimeout(function(){el.classList.remove('copied');if(el.querySelector('.item-name'))el.querySelector('.item-name').innerText=n;if(t)t.innerText=ot;toastEl.classList.remove('show')},2000)}).catch(function(){var a=document.createElement('textarea');a.value=link;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);alert('✅ Ссылка скопирована!\n\n'+link)})}
 function toast(text){var t=document.getElementById('toast');t.innerText=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)}
 
-// === ЗАГРУЗКА ДАННЫХ ПРИ СТАРТЕ (только для объявлений) ===
+// === ЗАГРУЗКА ОБЪЯВЛЕНИЯ ПРИ СТАРТЕ (параллельно со splash) ===
 function loadAnnouncementOnly(){
   fetch(API_URL+'&='+Date.now()).then(function(r){return r.json()}).then(function(d){
     if(d.content){appData=JSON.parse(decodeBase64(d.content));checkAnnouncement();}
@@ -27,6 +27,8 @@ function loadAnnouncementOnly(){
     fetch(RAW_URL+'?t='+Date.now()).then(function(r){return r.json()}).then(function(d){appData=d;checkAnnouncement();}).catch(function(){});
   });
 }
+// Вызываем СРАЗУ при загрузке скрипта — данные грузятся пока показывается splash
+loadAnnouncementOnly();
 
 // === ДОСКА ОБЪЯВЛЕНИЙ НА ГЛАВНОМ ЭКРАНЕ ===
 function checkAnnouncement(){
@@ -209,5 +211,4 @@ document.addEventListener('click',function(e){
     else if(a==='search-sub'){searchGitHubSubscriptions()}
     return;
   }
-  var f=e.target.closest('[data-filter]');if(f){filterProxies(f.getAttribute('data-filter'),f);return}
-  var p=e.target.closest('[data-ping]');if(p){e.sto
+  var f=e.target.closest('[data-filter]');if
