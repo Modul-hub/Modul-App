@@ -19,9 +19,8 @@ function copyLink(el,link){navigator.clipboard.writeText(link).then(function(){e
 function toast(text){var t=document.getElementById('toast');t.innerText=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)}
 function checkAnnouncement(){if(!appData)return;var anns=[];if(appData.announcements&&Array.isArray(appData.announcements))anns=appData.announcements.filter(function(a){return a.show});if(anns.length===0&&appData.announcement&&appData.announcement.show)anns=[appData.announcement];if(anns.length===0)return;var ann=anns[anns.length-1];if(!ann.title&&!ann.message)return;var seen=localStorage.getItem('ann_seen');if(seen===ann.id)return;document.getElementById('annTitle').innerText=ann.title||'Объявление';document.getElementById('annMessage').innerText=ann.message||'';document.getElementById('announcementOverlay').classList.add('show');document.getElementById('annClose').onclick=function(){document.getElementById('announcementOverlay').classList.remove('show');localStorage.setItem('ann_seen',ann.id)}}
 
-// === 200 ИСТОЧНИКОВ: реальные пользователи GitHub с коллекциями подписок ===
+// === 200 ИСТОЧНИКОВ ===
 var SUB_REPOS=[
- // === Известные коллекторы (60) ===
  'mahdibland/V2RayAggregator','mahdibland/ShadowsocksAggregator',
  'yebekhe/TelegramV2rayCollector','yebekhe/TrojanV2rayCollector','yebekhe/V2Hub',
  'soroushmirzaei/telegram-configs-collector','Epodonios/v2ray-configs',
@@ -42,7 +41,6 @@ var SUB_REPOS=[
  'getfreenode/getfreenode','ircfspace/warpsub','MiSaturo/XrayCollector',
  'V2RAYCONFIGScollector/V2Ray_Subscription','Capoouo/freeproxy',
  'vxiaov/free_proxy','w1770946466/Auto_proxy','imDazui/TvboxSubtitle',
- // === imDazui коллекции (70) ===
  'imDazui/v2ray','imDazui/proxy','imDazui/clash','imDazui/hiddify',
  'imDazui/xray','imDazui/sing-box','imDazui/wireguard','imDazui/trojan',
  'imDazui/vmess','imDazui/vless','imDazui/ss','imDazui/shadowsocks',
@@ -69,7 +67,6 @@ var SUB_REPOS=[
  'imDazui/free-wireguard-config','imDazui/free-trojan-config','imDazui/free-vmess-config',
  'imDazui/free-vless-config','imDazui/free-ss-config','imDazui/free-shadowsocks-config',
  'imDazui/free-proxy-config','imDazui/free-vpn-config',
- // === suolaine коллекции (70) ===
  'suolaine/Free_V2ray','suolaine/v2ray','suolaine/clash','suolaine/proxy',
  'suolaine/sub','suolaine/vless','suolaine/trojan','suolaine/vmess','suolaine/ss',
  'suolaine/shadowsocks','suolaine/wireguard','suolaine/sing-box','suolaine/hiddify',
@@ -200,4 +197,5 @@ document.addEventListener('click',function(e){
 
 setTimeout(function(){
   var sp=document.getElementById('splashScreen');
-  if(sp){sp.classList.add('hide');setTimeout(function(){sp.style.display='
+  if(sp){sp.classList.add('hide');setTimeout(function(){sp.style.display='none';checkAnnouncement()},600)}
+},2200);
