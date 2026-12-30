@@ -38,7 +38,12 @@ jobs:
           for f in index.html data.json app.js admin.html; do
             if [ -f "$f" ]; then cp "$f" www/; echo "copied $f"; else echo "skip $f"; fi
           done
-          [ -f logo.png ] && cp logo.png www/ || echo "no logo.png"
+          if [ -f logo.png ]; then
+            cp logo.png www/
+            echo "=== SPLASH (заставка): logo.png -> www/logo.png ==="
+          else
+            echo "NO logo.png for splash"
+          fi
 
       - name: Install dependencies
         run: npm install
@@ -51,20 +56,20 @@ jobs:
 
       - name: Set Custom App Icon
         run: |
-          echo "=== all png in root ==="
-          ls -la *.png 2>/dev/null || echo "no png in root"
+          echo "=== png in root ==="
+          ls -la *.png 2>/dev/null || echo "no png"
 
-          if [ -f ic_launcher.png ]; then
-            SRC=ic_launcher.png
-          elif [ -f logo.png ]; then
+          if [ -f logo.png ]; then
             SRC=logo.png
+          elif [ -f ic_launcher.png ]; then
+            SRC=ic_launcher.png
           else
             SRC=""
           fi
 
           if [ -n "$SRC" ]; then
-            echo "=== icon source: $SRC ==="
-            md5sum "$SRC"
+            echo "=== HOME SCREEN ICON: $SRC ==="
+            echo "md5: $(md5sum "$SRC" | cut -d' ' -f1)"
             rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
             rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
             for folder in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
@@ -76,10 +81,10 @@ jobs:
               cp "$SRC" android/app/src/main/res/$folder/ic_launcher.png
               cp "$SRC" android/app/src/main/res/$folder/ic_launcher_round.png
             done
-            echo "=== written to mipmap ==="
-            ls -la android/app/src/main/res/mipmap-xxhdpi/
+            echo "=== written ==="
+            ls -la android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
           else
-            echo "no icon file found"
+            echo "NO ICON FILE FOUND"
           fi
 
       - name: Build release APK
