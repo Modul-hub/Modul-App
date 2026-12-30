@@ -18,7 +18,7 @@ function openLink(link){var tg=link;if(link.indexOf('https://t.me/proxy')===0)tg
 function copyLink(el,link){navigator.clipboard.writeText(link).then(function(){el.classList.add('copied');var n=el.querySelector('.item-name').innerText,t=el.querySelector('.tag-copy')||el.querySelector('.tag-github'),ot=t?t.innerText:'';if(el.querySelector('.item-name'))el.querySelector('.item-name').innerText='✅ Скопировано!';if(t)t.innerText='✔ Готово';var toastEl=document.getElementById('toast');toastEl.innerText='✅ Ссылка скопирована!';toastEl.classList.add('show');setTimeout(function(){el.classList.remove('copied');if(el.querySelector('.item-name'))el.querySelector('.item-name').innerText=n;if(t)t.innerText=ot;toastEl.classList.remove('show')},2000)}).catch(function(){var a=document.createElement('textarea');a.value=link;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);alert('✅ Ссылка скопирована!\n\n'+link)})}
 function toast(text){var t=document.getElementById('toast');t.innerText=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)}
 
-// === ДОСКА ОБЪЯВЛЕНИЙ (показывает последнее активное объявление прямо на главном экране) ===
+// === ДОСКА ОБЪЯВЛЕНИЙ НА ГЛАВНОМ ЭКРАНЕ ===
 function checkAnnouncement(){
   if(!appData)return;
   var card=document.getElementById('announcementCard');
@@ -31,7 +31,6 @@ function checkAnnouncement(){
     if(!exists)anns.push(appData.announcement);
   }
   if(anns.length===0){card.style.display='none';return;}
-  // сортируем по id (id = дата-время) и берём самое свежее
   anns.sort(function(a,b){return a.id<b.id?-1:1});
   var ann=anns[anns.length-1];
   if(!ann.title&&!ann.message){card.style.display='none';return;}
@@ -208,4 +207,5 @@ document.addEventListener('click',function(e){
 
 setTimeout(function(){
   var sp=document.getElementById('splashScreen');
-  if(sp){sp.classList.add('hide');setTimeou
+  if(sp){sp.classList.add('hide');setTimeout(function(){sp.style.display='none';checkAnnouncement()},600)}
+},2200);
