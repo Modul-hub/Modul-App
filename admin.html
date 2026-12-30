@@ -235,6 +235,9 @@ function saveAnnouncement(){
     msg('Объявление добавлено ✅ (ID: '+ann.id+')',1);
   }
   
+  // Для старых версий приложения — сохраняем в одиночное поле
+  data.announcement=ann;
+  
   render();save();
   clearAnnForm();
 }
