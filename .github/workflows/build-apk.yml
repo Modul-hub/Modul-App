@@ -52,24 +52,36 @@ jobs:
       - name: Sync Android
         run: npx cap sync android
 
-      - name: Decode keystore
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > modul-app.keystore
+      - name: Decode keystore to android folder
+        run: |
+          printf '%s' '${{ secrets.KEYSTORE_BASE64 }}' | base64 -d > android/modul-app.keystore
+          ls -la android/
+
+      - name: Create signing.properties
+        run: |
+          cat > android/signing.properties << 'EOF'
+          storeFile=modul-app.keystore
+          storePassword=${{ secrets.KEYSTORE_PASSWORD }}
+          keyAlias=${{ secrets.KEY_ALIAS }}
+          keyPassword=${{ secrets.KEY_PASSWORD }}
+          EOF
 
       - name: Build Release APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease \
-            -Pandroid.injected.signing.store.file=../modul-app.keystore \
-            -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }} \
-            -Pandroid.injected.signing.key.alias=${{ secrets.KEY_ALIAS }} \
-            -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }}
+          ./gradlew assembleRelease -PsigningProperties=signing.properties
+
+      - name: Check APK exists
+        run: |
+          ls -la android/app/build/outputs/apk/release/ || echo "APK not found"
+          find android -name "*.apk" -type f
 
       - name: Upload to Release
         uses: softprops/action-gh-release@v1
         with:
           tag_name: v${{ github.run_number }}
-          files: android/app/build/outputs/apk/release/app-release.apk
+          files: android/app/build/outputs/apk/release/app-release-unsigned.apk
           name: Modul App v${{ github.run_number }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
