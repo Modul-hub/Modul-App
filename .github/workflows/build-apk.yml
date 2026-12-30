@@ -10,21 +10,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '18'
+
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Capacitor
-        run: npm install -g @capacitor/cli @capacitor/core @capacitor/android
+      - name: Install dependencies
+        run: npm install
 
-      - name: Setup Android
-        run: |
-          npx cap add android || true
-          npx cap sync android
+      - name: Install Capacitor Android
+        run: npm install @capacitor/android @capacitor/cli @capacitor/core
+
+      - name: Add Android platform
+        run: npx cap add android || echo "Platform already exists"
+
+      - name: Sync Android
+        run: npx cap sync android
 
       - name: Decode keystore
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > modul-app.keystore
