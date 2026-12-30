@@ -20,14 +20,34 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies
-        run: npm install
+      - name: Create Capacitor config
+        run: |
+          cat > capacitor.config.json << 'EOF'
+          {
+            "appId": "com.modul.app",
+            "appName": "Modul App",
+            "webDir": "www",
+            "bundledWebRuntime": false
+          }
+          EOF
 
-      - name: Install Capacitor Android
-        run: npm install @capacitor/android @capacitor/cli @capacitor/core
+      - name: Prepare www folder
+        run: |
+          mkdir -p www
+          [ -f index.html ] && cp index.html www/ || true
+          [ -f app.js ] && cp app.js www/ || true
+          [ -f logo.png ] && cp logo.png www/ || true
+          [ -f data.json ] && cp data.json www/ || true
+          [ -f style.css ] && cp style.css www/ || true
+          ls -la www
+
+      - name: Install dependencies
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
 
       - name: Add Android platform
-        run: npx cap add android || echo "Platform already exists"
+        run: npx cap add android || true
 
       - name: Sync Android
         run: npx cap sync android
